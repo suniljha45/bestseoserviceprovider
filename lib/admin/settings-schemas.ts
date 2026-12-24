@@ -79,26 +79,6 @@ export const SETTINGS_SCHEMAS: Record<string, { title: string; description?: str
     fields: [
       { name: "about", label: "About text", type: "textarea" },
       { name: "copyright", label: "Copyright line", type: "text", help: "Use {year} and {siteName} placeholders." },
-      { name: "statement", label: "Big statement", type: "textarea", help: "Wrap words in *stars* to show them in orange italic." },
-      { name: "newsletter", label: "Newsletter card", type: "group", help: "Sign-ups arrive in Inquiries (service: Newsletter).", fields: [
-        { name: "enabled", label: "Show the newsletter card", type: "boolean" },
-        { name: "title", label: "Title", type: "text" },
-        { name: "text", label: "Text", type: "textarea" },
-        { name: "interests", label: "Interest chips", type: "strings" },
-        { name: "placeholder", label: "Email placeholder", type: "text" },
-        { name: "button", label: "Button text", type: "text" },
-        { name: "success", label: "Success message", type: "text", help: "Use {email} and {interests} placeholders." },
-        { name: "resetLabel", label: "\"Use a different email\" link", type: "text" },
-      ] },
-      { name: "visit", label: "Visit column & opening hours", type: "group", help: "Address comes from Contact settings. Hours are India time; the open/closed badge updates live.", fields: [
-        { name: "title", label: "Column title", type: "text" },
-        { name: "days", label: "Open days", type: "select", options: [{ value: "mon-sat", label: "Monday – Saturday" }, { value: "mon-fri", label: "Monday – Friday" }, { value: "all", label: "Every day" }] },
-        { name: "from", label: "Opens at (HH:MM, 24h)", type: "text", placeholder: "09:30" },
-        { name: "to", label: "Closes at (HH:MM, 24h)", type: "text", placeholder: "18:30" },
-      ] },
-      { name: "wordmark", label: "Big wordmark", type: "text", help: "Huge word across the footer. *Letters* in stars turn orange. Leave empty to hide." },
-      { name: "tagline", label: "Line beside the copyright", type: "text" },
-      { name: "backToTop", label: "\"Back to top\" text", type: "text" },
     ],
   },
   whatsapp: {

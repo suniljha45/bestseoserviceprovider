@@ -26,23 +26,9 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   contact_form: "Contact / inquiry form",
   project_form: "Project inquiry form (detailed)",
   logo_carousel: "Client logo carousel",
-  newsletter: "Newsletter sign-up (envelope)",
 };
 
 export const SECTION_SCHEMAS: Record<SectionType, Field[]> = {
-  newsletter: [
-    { name: "badge", label: "Small pill above the title", type: "text", placeholder: "Free · one email a month" },
-    { name: "title", label: "Title", type: "text", help: "Wrap the last words in *stars* to show them in orange italic." },
-    { name: "text", label: "Short paragraph", type: "textarea" },
-    { name: "interests", label: "Topic chips", type: "strings" },
-    { name: "placeholder", label: "Email placeholder", type: "text" },
-    { name: "button", label: "Button text", type: "text" },
-    { name: "proof", label: "Proof line (e.g. Read by 1,200 business owners)", type: "text", help: "Only use a real number. Leave empty to hide the row." },
-    { name: "avatars", label: "Avatar initials beside the proof line", type: "strings", placeholder: "AK" },
-    { name: "stamp", label: "Stamp text after signing up", type: "text", placeholder: "You're in" },
-    { name: "success", label: "Success message", type: "text", help: "Use {email} and {interests} placeholders." },
-    { name: "resetLabel", label: "\"Use a different email\" button", type: "text" },
-  ],
   logo_carousel: [
     ...heading,
     { name: "hint", label: "Hint under the logos", type: "text", placeholder: "Tap a logo to see what we did for them.", help: "Type - to hide it." },
@@ -90,26 +76,10 @@ export const SECTION_SCHEMAS: Record<SectionType, Field[]> = {
       { name: "label", label: "Label", type: "text" },
     ] },
   ],
-  stats: [
-    ...heading,
-    { name: "layout", label: "Layout", type: "select", options: [{ value: "cards", label: "Simple cards" }, { value: "report", label: "Report: period toggle + sparkline charts" }] },
-    { name: "periodLabel", label: "Report: first toggle label", type: "text", placeholder: "Last 12 months" },
-    { name: "periodAllLabel", label: "Report: second toggle label", type: "text", placeholder: "All time" },
-    { name: "endMonth", label: "Report: month of the latest point (YYYY-MM)", type: "text", placeholder: "2026-11" },
-    { name: "updatedLabel", label: "Report: 'updated' line next to the green dot", type: "text" },
-    { name: "sample", label: "Sample figures (shows a “Sample figures” label)", type: "boolean" },
-    { name: "items", label: "Statistics", type: "list", itemLabel: "Statistic", fields: [
-      { name: "value", label: "Value (e.g. 500+)", type: "text" },
-      { name: "label", label: "Label", type: "text" },
-      { name: "icon", label: "Report: icon", type: "icon" },
-      { name: "valueAll", label: "Report: value for the second period", type: "text" },
-      { name: "trend", label: "Report: trend chip (e.g. +18% vs last year)", type: "text" },
-      { name: "trendAll", label: "Report: trend chip for the second period", type: "text" },
-      { name: "series", label: "Report: monthly points, oldest first (e.g. 8, 9, 11, 12)", type: "text" },
-      { name: "seriesAll", label: "Report: quarterly points for the second period, oldest first", type: "text" },
-      { name: "unit", label: "Report: word after the number in the tooltip", type: "text", placeholder: "projects" },
-    ] },
-  ],
+  stats: [...heading, { name: "items", label: "Statistics", type: "list", itemLabel: "Statistic", fields: [
+    { name: "value", label: "Value (e.g. 500+)", type: "text" },
+    { name: "label", label: "Label", type: "text" },
+  ] }],
   trust_strip: [{ name: "title", label: "Title", type: "text" }, { name: "items", label: "Items", type: "strings" }],
   card_grid: [
     ...heading,
@@ -123,33 +93,7 @@ export const SECTION_SCHEMAS: Record<SectionType, Field[]> = {
   ],
   pricing: [...heading,
     { name: "yearlyMonthsFree", label: "Months free on yearly billing (0 hides the Monthly / Yearly toggle)", type: "number", help: "Yearly prices are calculated from the monthly price, e.g. 2 → pay 10 months for 12." },
-    { name: "builder", label: "Package builder (under the cards)", type: "group", help: "Leave empty to use the default add-ons. The table rows come from the comparison groups below.", fields: [
-      { name: "title", label: "Title", type: "text", help: "Wrap the last words in *stars* for orange italic." },
-      { name: "subtitle", label: "Subtitle", type: "textarea" },
-      { name: "addonsTitle", label: "Add-ons heading", type: "text" },
-      { name: "addons", label: "Add-ons", type: "list", itemLabel: "Add-on", fields: [
-        { name: "name", label: "Name", type: "text" },
-        { name: "description", label: "Short description", type: "text" },
-        { name: "billing", label: "Billing", type: "select", options: [{ value: "month", label: "Every month" }, { value: "once", label: "One-time" }, { value: "percent", label: "% on first invoice (rush)" }] },
-        { name: "price", label: "Price in ₹ (or % for rush)", type: "number" },
-        { name: "weeks", label: "Weeks added per unit (rush: % of time saved)", type: "number" },
-        { name: "max", label: "Max quantity (1 = on/off)", type: "number" },
-        { name: "includedIn", label: "Included in plans (plan names)", type: "strings" },
-        { name: "includedMode", label: "Included as", type: "select", options: [{ value: "all", label: "Fully included" }, { value: "one", label: "First one free" }] },
-      ] },
-      { name: "phases", label: "Timeline phases", type: "list", itemLabel: "Phase", fields: [
-        { name: "label", label: "Phase", type: "text" },
-        { name: "percent", label: "Share of the weeks (%)", type: "number" },
-      ] },
-      { name: "split", label: "Payment split of the first invoice", type: "list", itemLabel: "Payment", fields: [
-        { name: "label", label: "When", type: "text" },
-        { name: "percent", label: "Percent", type: "number" },
-      ] },
-      { name: "ctaLabel", label: "Button text", type: "text", placeholder: "Book a 30 minute call" },
-      { name: "ctaUrl", label: "Button link", type: "url", placeholder: "/free-consultation" },
-      { name: "note", label: "Small print under the quote", type: "text" },
-    ] },
-    { name: "compare", label: "Comparison rows (shown in the package builder table)", type: "list", itemLabel: "Group", fields: [
+    { name: "compare", label: "“Compare every feature” table (optional)", type: "list", itemLabel: "Group", fields: [
       { name: "group", label: "Group name", type: "text", placeholder: "Reporting & Support" },
       { name: "rows", label: "Rows", type: "list", itemLabel: "Row", fields: [
         { name: "feature", label: "Feature", type: "text" },
@@ -163,7 +107,6 @@ export const SECTION_SCHEMAS: Record<SectionType, Field[]> = {
     { name: "description", label: "Short description", type: "text" },
     { name: "badge", label: "Badge (e.g. Most Popular)", type: "text" },
     { name: "highlighted", label: "Highlight this plan", type: "boolean" },
-    { name: "setupWeeks", label: "Package builder: weeks to launch", type: "number" },
     { name: "features", label: "Features", type: "strings" },
     { name: "cta", label: "Main button", type: "cta" },
     { name: "secondaryCta", label: "Secondary link", type: "cta" },
@@ -316,18 +259,8 @@ export const STYLE_FIELDS: Field[] = [
 ];
 
 /** Normalises editor values into the shapes components expect (e.g. columns as number, yes/no → booleans). */
-const toPoints = (v: unknown) =>
-  (Array.isArray(v) ? v : String(v ?? "").split(/[,\s]+/))
-    .map((x) => String(x).replace(/[^\d.-]/g, ""))
-    .filter(Boolean)
-    .map(Number)
-    .filter(Number.isFinite);
-
 export function normalizeSectionData(type: SectionType, data: Record<string, unknown>) {
   const d = { ...data };
-  if (type === "stats" && Array.isArray(d.items)) {
-    d.items = (d.items as Record<string, unknown>[]).map((i) => ({ ...i, series: toPoints(i.series), seriesAll: toPoints(i.seriesAll) }));
-  }
   if (type === "card_grid" && d.columns) d.columns = Number(d.columns);
   if (type === "pricing") {
     const n = Math.round(Number(d.yearlyMonthsFree));
@@ -351,13 +284,6 @@ export function normalizeSectionData(type: SectionType, data: Record<string, unk
 /** Inverse of normalize for editing (booleans → yes/no). */
 export function denormalizeSectionData(type: SectionType, data: Record<string, unknown>) {
   const d = { ...data };
-  if (type === "stats" && Array.isArray(d.items)) {
-    d.items = (d.items as Record<string, unknown>[]).map((i) => ({
-      ...i,
-      series: Array.isArray(i.series) ? i.series.join(", ") : i.series ?? "",
-      seriesAll: Array.isArray(i.seriesAll) ? i.seriesAll.join(", ") : i.seriesAll ?? "",
-    }));
-  }
   if (type === "card_grid" && d.columns) d.columns = String(d.columns);
   if (type === "pricing_table" && Array.isArray(d.rows)) {
     d.rows = (d.rows as { feature: string; values: (string | boolean)[] }[]).map((r) => ({

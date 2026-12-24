@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
-import type { Heading, PricingBuilder, PricingCompareGroup, PricingPlan } from "@/lib/content/types";
-import { PackageBuilder } from "./PackageBuilder";
+import { useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronDown, Minus } from "lucide-react";
+import type { Heading, PricingCompareGroup, PricingPlan } from "@/lib/content/types";
 import { CtaButton } from "@/components/ui/CtaButton";
 import { SectionHeading } from "./shared";
 import { cn } from "@/lib/utils";
@@ -18,27 +17,30 @@ function parsePrice(price: string) {
 
 /**
  * Pricing cards with a Monthly / Yearly toggle (yearly = pay 12 − N months), odometer prices,
- * and the "Pick a plan, then build it out" package builder underneath. On phones the cards are
- * a scroll-snap row that opens centred on the highlighted plan.
+ * and an expandable "Compare every feature" table. On phones the cards are a scroll-snap row
+ * that opens centred on the highlighted plan, and the table shows one plan at a time.
  */
 export function PricingPlans({
   heading,
   plans,
   yearlyMonthsFree = 0,
   compare = [],
-  builder,
   whatsappHref,
 }: {
   heading: Heading;
   plans: PricingPlan[];
   yearlyMonthsFree?: number;
   compare?: PricingCompareGroup[];
-  builder?: PricingBuilder;
   whatsappHref: string | null;
 }) {
   const [yearly, setYearly] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [mobilePlan, setMobilePlan] = useState(Math.max(0, plans.findIndex((p) => p.highlighted)));
   const rowRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const uid = useId();
   const free = yearlyMonthsFree > 0 && yearlyMonthsFree < 12 ? yearlyMonthsFree : 0;
+  const hasCompare = compare.some((g) => g.rows.length > 0);
 
   // Phones: start the card row centred on the highlighted plan (without scrolling the page).
   useEffect(() => {
@@ -47,6 +49,18 @@ export function PricingPlans({
     const card = row.querySelector<HTMLElement>("[data-highlighted='true']");
     if (card) row.scrollLeft = card.offsetLeft - (row.clientWidth - card.offsetWidth) / 2;
   }, []);
+
+  // Escape closes the comparison table and returns focus to its button.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
@@ -91,7 +105,28 @@ export function PricingPlans({
         ))}
       </div>
 
-      {builder && builder.addons.length > 0 && <PackageBuilder plans={plans} compare={compare} builder={builder} yearly={yearly} free={free} />}
+      {hasCompare && (
+        <div className="mt-8">
+          <div className="text-center">
+            <button
+              ref={toggleRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls={`${uid}-compare`}
+              onClick={() => setOpen((o) => !o)}
+              className="btn-fx inline-flex items-center gap-2 rounded-xl border border-primary-dark/25 bg-white px-6 py-3 text-sm font-semibold text-primary-dark shadow-[var(--shadow-card)] hover:border-primary-dark"
+            >
+              {open ? "Hide feature comparison" : "Compare every feature"}
+              <ChevronDown className={cn("size-4 transition-transform duration-300", open && "rotate-180")} aria-hidden="true" />
+            </button>
+          </div>
+          <div id={`${uid}-compare`} className={cn("compare-expander", open && "is-open")} inert={!open}>
+            <div className="min-h-0 overflow-hidden">
+              <CompareTable plans={plans} compare={compare} mobilePlan={mobilePlan} setMobilePlan={setMobilePlan} yearly={yearly && free > 0} free={free} whatsappHref={whatsappHref} />
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -174,5 +209,99 @@ function Odometer({ text, className }: { text: string; className?: string }) {
         );
       })}
     </span>
+  );
+}
+
+/**
+ * "Compare features" table (Calendly-style, monochrome): serif heading, one column per plan with its
+ * name, current price and button in the header row (sticky while scrolling the table), grouped feature
+ * rows on a warm off-white panel with hairline rules. Phones show one plan at a time.
+ */
+function CompareTable({
+  plans, compare, mobilePlan, setMobilePlan, yearly, free, whatsappHref,
+}: { plans: PricingPlan[]; compare: PricingCompareGroup[]; mobilePlan: number; setMobilePlan: (i: number) => void; yearly: boolean; free: number; whatsappHref: string | null }) {
+  const hi = plans.findIndex((p) => p.highlighted);
+  const cell = (v: string | undefined) => {
+    const t = (v ?? "").trim();
+    if (/^(yes|✓|true)$/i.test(t)) return <Check className="mx-auto size-5 text-ink" strokeWidth={2.25} aria-label="Included" />;
+    if (!t || /^(no|–|-|false)$/i.test(t)) return <Minus className="mx-auto size-4 text-[#b9bab9]" aria-label="Not included" />;
+    return <span className="text-sm font-medium text-ink">{t}</span>;
+  };
+  const priceOf = (p: PricingPlan) => {
+    const parsed = parsePrice(p.price);
+    if (!parsed) return p.price;
+    const v = yearly && free > 0 ? Math.round((parsed.amount * (12 - free)) / 12) : parsed.amount;
+    return `${parsed.currency}${inr(v)}`;
+  };
+  const hide = (i: number) => i !== mobilePlan && "max-md:hidden";
+  return (
+    <div className="mt-8 rounded-[28px] border border-[#d7d8d7] bg-[#fcfaf8] px-4 pb-6 pt-10 sm:px-8 md:pb-10 md:pt-14">
+      <h3 className="text-center font-serif text-[clamp(2.1rem,4.5vw,3.25rem)] font-normal leading-none tracking-[-0.01em] text-ink">Compare features</h3>
+      <p className="mx-auto mt-3 max-w-xl text-center text-[0.95rem] text-muted">Everything included in each plan, side by side.</p>
+
+      {/* Phones: pick one plan to compare */}
+      <div role="group" aria-label="Plan to show" className="mx-auto mt-7 grid max-w-md gap-1 rounded-full border border-[#d7d8d7] bg-white p-1 md:hidden" style={{ gridTemplateColumns: `repeat(${plans.length}, minmax(0, 1fr))` }}>
+        {plans.map((p, i) => (
+          <button
+            key={p.name}
+            type="button"
+            aria-pressed={mobilePlan === i}
+            onClick={() => setMobilePlan(i)}
+            className={cn("truncate rounded-full px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink", mobilePlan === i ? "bg-ink text-white" : "text-ink hover:bg-[#f1efec]")}
+          >
+            {p.name}
+          </button>
+        ))}
+      </div>
+
+      <table className="mt-8 w-full border-collapse text-left text-[0.93rem] md:mt-12">
+        <caption className="sr-only">Feature comparison of all plans</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="sticky top-[72px] z-10 w-[34%] border-b border-[#d7d8d7] bg-[#fcfaf8] pb-5 pr-4 align-bottom text-sm font-medium text-muted">
+              <span className="sr-only">Feature</span>
+            </th>
+            {plans.map((p, i) => (
+              <th key={p.name} scope="col" className={cn("sticky top-[72px] z-10 border-b border-[#d7d8d7] bg-[#fcfaf8] px-2 pb-5 pt-3 text-center align-bottom md:px-3", hide(i))}>
+                <span className="block font-serif text-[1.35rem] font-normal leading-tight text-ink md:text-[1.5rem]">{p.name}</span>
+                <span className="mt-1 block text-xs font-normal text-muted">
+                  <span className="font-semibold text-ink">{priceOf(p)}</span>{p.period ?? ""}
+                </span>
+                <span className="mt-3 block">
+                  <CtaButton
+                    cta={{ ...p.cta, label: i === hi ? "Get started" : p.cta.label, variant: "outline" }}
+                    whatsappHref={whatsappHref}
+                    size="sm"
+                    className={cn(
+                      "w-full !rounded-full !px-3 !shadow-none max-w-[10.5rem]",
+                      i === hi ? "!border-ink !bg-ink !text-white hover:!bg-ink/85" : "!border-[#d7d8d7] !bg-white !text-ink hover:!border-ink hover:!bg-white",
+                    )}
+                  />
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {compare.map((g) => (
+          <tbody key={g.group}>
+            <tr>
+              <th colSpan={plans.length + 1} scope="colgroup" className="pb-3 pt-9 text-left font-serif text-[1.3rem] font-normal text-ink">
+                {g.group}
+              </th>
+            </tr>
+            {g.rows.map((r) => (
+              <tr key={r.feature} className="border-t border-[#d7d8d7] transition-colors hover:bg-[#f6f3ef]">
+                <th scope="row" className="py-4 pr-4 font-normal text-ink">{r.feature}</th>
+                {plans.map((p, i) => (
+                  <td key={p.name} className={cn("px-2 py-4 text-center", hide(i))}>
+                    {cell(r.values?.[i])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
   );
 }

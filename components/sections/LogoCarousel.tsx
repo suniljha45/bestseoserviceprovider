@@ -17,7 +17,7 @@ const MARKS: Record<LogoCarouselItem["mark"], LucideIcon> = {
   wheat: Wheat, shield: Shield, hammer: Hammer,
 };
 
-const safeColor = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#2479ff");
+const safeColor = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#1ea8aa");
 
 export function LogoCarouselBlock({ section }: { section: LogoCarouselSection }) {
   const d = section.data;

@@ -1,51 +1,44 @@
 @import "tailwindcss";
 
 /*
- * Design tokens from DESIGN.md (IconScout-style system: white page, vivid blue accent, tonal
- * surfaces, Averta type).
+ * Design tokens extracted from the reference (see DEVELOPMENT_PROGRESS.md §1.4).
  * The brand colours are CSS variables so Admin → Website Settings can override them at runtime
  * (the root layout injects :root { --brand-*: … } from website_settings.branding).
  */
 :root {
-  --brand-primary: #2479ff; /* primary */
-  --brand-primary-dark: #135ed5; /* link */
-  --brand-accent: #2479ff; /* primary actions */
-  --brand-accent-hover: #135ed5; /* button-primary-hover */
-  --brand-secondary: #ffe973; /* tertiary */
-  --brand-dark: #1b2026; /* on-surface-variant */
+  --brand-primary: #1ea8aa;
+  --brand-primary-dark: #2a7366;
+  --brand-accent: #f55925;
+  --brand-accent-hover: #ff7a55;
+  --brand-secondary: #ffa800;
+  --brand-dark: #262d37;
 }
 
 @theme inline {
   --color-primary: var(--brand-primary);
   --color-primary-dark: var(--brand-primary-dark);
-  --color-primary-deep: #2356db; /* secondary */
-  --color-primary-soft: #e7f7fe; /* surface-container */
+  --color-primary-deep: #0e9488;
+  --color-primary-soft: #e6f6f4;
   --color-accent: var(--brand-accent);
   --color-accent-hover: var(--brand-accent-hover);
   --color-secondary: var(--brand-secondary);
   --color-dark: var(--brand-dark);
-  --color-ink: #000000; /* on-surface */
-  --color-body: #1b2026; /* on-surface-variant */
-  --color-muted: #50657f; /* on-surface-muted */
-  --color-subtle: #989fb3; /* on-surface-subtle: large text / metadata only */
-  --color-surface: #f5f7fd; /* surface-container-low */
-  --color-paper: #f5f7fd;
-  --color-mist: #ebedf5; /* surface-container-high */
-  --color-line: #ebedf5; /* outline */
-  --color-line-strong: #d8dbeb; /* outline-variant */
+  --color-ink: #111827;
+  --color-body: #4b5563;
+  --color-muted: #5e6f69;
+  --color-surface: #f9f9f9;
+  --color-paper: #f6f4ef;
+  --color-line: #e5e7eb;
   --color-success: #079455;
   --color-whatsapp: #25d366;
 
-  /* One family only (DESIGN.md): Averta, with the system fallback stack. Serif/mono map to it too. */
-  --font-sans: Averta, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-serif: var(--font-sans);
-  --font-mono: var(--font-sans);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
-  --radius-card: 20px; /* rounded.lg */
-  /* Headlines are 700 in DESIGN.md: map the heavier utility to it. */
-  --font-weight-extrabold: 700;
-  --shadow-card: rgba(0, 0, 0, 0.08) 0px 1px 3px 0px, rgba(0, 0, 0, 0.04) 0px 4px 8px 0px;
-  --shadow-card-hover: rgba(18, 54, 153, 0.1) 0px 5px 10px 0px, rgba(0, 0, 0, 0.08) 0px 1px 3px 0px;
+  --radius-card: 18px;
+  --shadow-card: 0 1px 1px rgb(16 24 40 / 0.03), 0 2px 6px -2px rgb(16 24 40 / 0.05), 0 12px 28px -14px rgb(16 24 40 / 0.14);
+  --shadow-card-hover: 0 2px 4px rgb(16 24 40 / 0.04), 0 10px 20px -8px rgb(16 24 40 / 0.08), 0 30px 60px -24px color-mix(in srgb, var(--brand-primary-dark) 45%, transparent);
 }
 
 /* Base styles live in @layer base so Tailwind utilities (e.g. text-white on headings) override them. */
@@ -58,8 +51,8 @@
     color: var(--color-body);
     background: #fff;
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 15.5px;
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -68,9 +61,9 @@
   h3,
   h4 {
     color: var(--color-ink);
-    line-height: 1.22;
+    line-height: 1.2;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -82,7 +75,7 @@
 
 .container-site {
   width: 100%;
-  max-width: 1344px;
+  max-width: 1240px;
   margin-inline: auto;
   padding-inline: 1.25rem;
 }
@@ -683,204 +676,4 @@ html.fx-ready [data-reveal].is-in {
 }
 .step-dot {
   cursor: default;
-}
-
-/* ---------- Footer ---------- */
-/* Links: an orange underline grows from the left on hover/focus. */
-.footer-link {
-  background: linear-gradient(var(--color-accent), var(--color-accent)) no-repeat 0 100% / 0 2px;
-  padding-bottom: 2px;
-  transition: background-size 0.3s ease, color 0.2s ease;
-}
-.footer-link:hover,
-.footer-link:focus-visible {
-  background-size: 100% 2px;
-  color: var(--color-ink);
-}
-
-/* Live "open now" dot pulses. */
-.footer-dot.is-open {
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 55%, transparent);
-  animation: footer-pulse 1.8s ease-out infinite;
-}
-@keyframes footer-pulse {
-  to { box-shadow: 0 0 0 7px transparent; }
-}
-
-/* Success tick draws itself. */
-.footer-tick-circle {
-  fill: var(--color-accent);
-  transform-origin: center;
-  animation: footer-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
-}
-.footer-tick-mark {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 40;
-  stroke-dashoffset: 40;
-  animation: footer-draw 0.45s 0.35s ease-out forwards;
-}
-@keyframes footer-pop {
-  from { transform: scale(0); }
-}
-@keyframes footer-draw {
-  to { stroke-dashoffset: 0; }
-}
-
-/* Wordmark: letters rise in, then the dashed ranking line sweeps across. */
-.footer-letter-mask {
-  display: inline-block;
-  overflow: hidden;
-  padding-top: 0.06em;
-}
-.footer-letter {
-  display: inline-block;
-  transform: translateY(105%);
-  transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.footer-wordmark.is-in .footer-letter {
-  transform: none;
-}
-.footer-trend polyline {
-  stroke: var(--color-primary);
-  stroke-width: 3;
-  stroke-dasharray: 10 9;
-  stroke-linecap: round;
-}
-.footer-trend {
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 1.1s ease-out;
-}
-.footer-wordmark.is-in .footer-trend {
-  clip-path: inset(0 0 0 0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footer-letter,
-  .footer-trend {
-    transition: none;
-  }
-  .footer-letter { transform: none; }
-  .footer-trend { clip-path: none; }
-  .footer-dot.is-open,
-  .footer-tick-circle,
-  .footer-tick-mark {
-    animation: none;
-  }
-  .footer-tick-mark { stroke-dashoffset: 0; }
-}
-
-/* ---------- Newsletter envelope section ---------- */
-/* One newsletter form per page: the footer card hides when the page has the section. */
-body:has([data-newsletter-section]) .footer-newsletter {
-  display: none;
-}
-.nl-chips {
-  scrollbar-width: none;
-}
-.nl-chips::-webkit-scrollbar {
-  display: none;
-}
-.nl-float {
-  animation: nl-float 4.5s ease-in-out infinite;
-}
-@keyframes nl-float {
-  50% { transform: translateY(-10px) rotate(-1.2deg); }
-}
-.nl-shake {
-  animation: nl-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-@keyframes nl-shake {
-  20%, 60% { transform: translateX(-7px); }
-  40%, 80% { transform: translateX(7px); }
-}
-.nl-env .nl-card,
-.nl-env .nl-flap-back,
-.nl-env .nl-flap-front {
-  transform-box: view-box;
-  transform-origin: 180px 122px;
-}
-.nl-env .nl-flap-front { transform: scaleY(0); }
-.nl-stamp { opacity: 0; }
-
-/* Success: card slides in → flap folds shut → envelope flies off → stamp lands → text. */
-.nl.is-sent .nl-float { animation: none; }
-.nl.is-sent .nl-card { animation: nl-card-in 0.55s cubic-bezier(0.55, 0, 0.6, 1) forwards; }
-.nl.is-sent .nl-flap-back { animation: nl-flap-back 0.22s 0.5s ease-in forwards; }
-.nl.is-sent .nl-flap-front { animation: nl-flap-front 0.3s 0.7s ease-out forwards; }
-.nl.is-sent .nl-env { animation: nl-fly 0.75s 1.15s cubic-bezier(0.6, 0, 0.7, 0.4) forwards; }
-.nl.is-sent .nl-stamp { animation: nl-stamp 0.45s 1.8s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards; }
-.nl.is-sent .nl-done { animation: nl-fade-up 0.5s 1.95s ease-out both; }
-@keyframes nl-card-in { to { transform: translateY(70px); } }
-@keyframes nl-flap-back { to { transform: scaleY(0); } }
-@keyframes nl-flap-front { to { transform: scaleY(1); } }
-@keyframes nl-fly {
-  to { transform: translate(70%, -90%) rotate(16deg) scale(0.45); opacity: 0; }
-}
-@keyframes nl-stamp {
-  from { opacity: 0; transform: scale(2.2) rotate(-24deg); }
-  to { opacity: 1; transform: scale(1) rotate(-10deg); }
-}
-@keyframes nl-fade-up {
-  from { opacity: 0; transform: translateY(10px); }
-}
-
-/* Reduced motion: no floating or shaking, and the final state appears at once. */
-@media (prefers-reduced-motion: reduce) {
-  .nl-float,
-  .nl-shake { animation: none; }
-  .nl.is-sent .nl-card,
-  .nl.is-sent .nl-flap-back,
-  .nl.is-sent .nl-flap-front,
-  .nl.is-sent .nl-env,
-  .nl.is-sent .nl-stamp,
-  .nl.is-sent .nl-done { animation: none; }
-  .nl.is-sent .nl-env { opacity: 0; }
-  .nl.is-sent .nl-stamp { opacity: 1; transform: rotate(-10deg); }
-}
-
-/* ---------- Stats report (sparkline cards) ---------- */
-.stat-highlight {
-  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--color-secondary) 55%, transparent) 58%, color-mix(in srgb, var(--color-secondary) 55%, transparent) 92%, transparent 92%);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  padding-inline: 0.08em;
-}
-.stat-spin { animation: stat-spin 9s linear infinite; }
-@keyframes stat-spin { to { transform: rotate(360deg); } }
-.stat-row { scrollbar-width: none; }
-.stat-row::-webkit-scrollbar { display: none; }
-.stat-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.stat-line.is-drawn {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.5s cubic-bezier(0.25, 1, 0.5, 1);
-}
-.stat-area { opacity: 0; }
-.stat-area.is-drawn { opacity: 1; transition: opacity 0.8s 0.7s ease-out; }
-.stat-end { opacity: 0; }
-.stat-end.is-drawn {
-  opacity: 1;
-  transition: opacity 0.3s 1.3s;
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 55%, transparent);
-  animation: footer-pulse 1.8s 1.5s ease-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .stat-spin, .stat-end.is-drawn { animation: none; }
-  .stat-line, .stat-line.is-drawn { stroke-dashoffset: 0; transition: none; }
-  .stat-area, .stat-end { opacity: 1; transition: none; }
-}
-
-/* ---------- Package builder ---------- */
-.quote-line { animation: quote-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes quote-in {
-  from { opacity: 0; transform: translateX(14px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .quote-line { animation: none; }
 }

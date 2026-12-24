@@ -58,15 +58,6 @@ export interface WebsiteSettings {
   footer: {
     about: string;
     copyright: string; // {year} and {siteName} placeholders
-    /** Big statement on the left; *words* render in accent serif italic. */
-    statement?: string;
-    newsletter?: FooterNewsletter;
-    visit?: FooterVisit;
-    /** Full-width wordmark; *letters* render in the accent colour. Empty hides it. */
-    wordmark?: string;
-    /** Small line beside the copyright (e.g. registration or a promise). */
-    tagline?: string;
-    backToTop?: string;
   };
   seoDefaults: {
     titleTemplate: string; // e.g. "%s | bestseoserviceprovider"
@@ -87,26 +78,6 @@ export interface WebsiteSettings {
 }
 
 /** Centred lead popup shown to visitors (admin → Popup). */
-export interface FooterNewsletter {
-  enabled: boolean;
-  title: string;
-  text: string;
-  interests: string[];
-  placeholder: string;
-  button: string;
-  /** Shown after signing up. {email} and {interests} placeholders. */
-  success: string;
-  resetLabel: string;
-}
-
-export interface FooterVisit {
-  title: string;
-  /** Open days: "mon-sat" | "mon-fri" | "all". Times are India time (HH:MM, 24h). */
-  days: string;
-  from: string;
-  to: string;
-}
-
 export interface SitePopupSettings {
   enabled: boolean;
   badge: string;
@@ -202,37 +173,9 @@ export type HeroSection = SectionBase<
   }
 >;
 
-export interface StatItem {
-  value: string;
-  label: string;
-  /** "report" layout only ↓ */
-  icon?: string;
-  /** Value for the second period (e.g. all time). */
-  valueAll?: string;
-  trend?: string;
-  trendAll?: string;
-  /** Monthly points, oldest first (comma separated in the admin). */
-  series?: number[];
-  /** Quarterly points for the second period, oldest first. */
-  seriesAll?: number[];
-  /** Word after the number in the chart tooltip, e.g. "projects". */
-  unit?: string;
-}
-
 export type StatsSection = SectionBase<
   "stats",
-  Heading & {
-    items: StatItem[];
-    /** "cards" (default) or "report": toggle + sparkline cards. */
-    layout?: "cards" | "report";
-    periodLabel?: string;
-    periodAllLabel?: string;
-    /** Last month of the monthly series, "YYYY-MM". */
-    endMonth?: string;
-    updatedLabel?: string;
-    /** Shows a "Sample figures" label until real numbers are entered. */
-    sample?: boolean;
-  }
+  Heading & { items: { value: string; label: string }[] }
 >;
 
 export type TrustStripSection = SectionBase<
@@ -258,39 +201,6 @@ export interface PricingPlan {
   cta: CtaLink;
   secondaryCta?: CtaLink;
   highlighted?: boolean;
-  /** Package builder: weeks from kickoff to the first live results/launch. */
-  setupWeeks?: number;
-}
-
-export interface PricingAddon {
-  name: string;
-  description?: string;
-  /** Price in rupees; for "percent" add-ons this is the % added to the first invoice. */
-  price: number;
-  /** "month" = added every month, "once" = one-time, "percent" = % on the first invoice (rush). */
-  billing: "month" | "once" | "percent";
-  /** Weeks added per unit (negative = faster); for "percent" add-ons, % of the timeline saved. */
-  weeks?: number;
-  /** Up to this many units (1 = simple on/off). */
-  max?: number;
-  /** Plans (by name) that include this add-on, or one unit of it, for free. */
-  includedIn?: string[];
-  /** "all" = fully included in those plans, "one" = first unit free. */
-  includedMode?: "all" | "one";
-}
-
-export interface PricingBuilder {
-  title?: string;
-  subtitle?: string;
-  addonsTitle?: string;
-  addons: PricingAddon[];
-  /** Timeline phases with their share of the weeks, e.g. Audit 25. */
-  phases?: { label: string; percent: number }[];
-  /** Payment split of the first invoice, e.g. On booking 40. */
-  split?: { label: string; percent: number }[];
-  ctaLabel?: string;
-  ctaUrl?: string;
-  note?: string;
 }
 
 export interface PricingCompareGroup {
@@ -306,8 +216,6 @@ export type PricingSection = SectionBase<
     /** Months free when paying yearly; 0 / empty hides the Monthly–Yearly toggle. */
     yearlyMonthsFree?: number;
     compare?: PricingCompareGroup[];
-    /** "Pick a plan, then build it out" builder under the cards (replaces the old compare table). */
-    builder?: PricingBuilder;
   }
 >;
 
@@ -373,26 +281,6 @@ export interface LogoCarouselItem {
 }
 
 export type LogoCarouselSection = SectionBase<"logo_carousel", Heading & { items: LogoCarouselItem[]; hint?: string }>;
-
-export interface NewsletterData {
-  badge?: string;
-  /** *Last words* render in accent serif italic. */
-  title: string;
-  text?: string;
-  interests: string[];
-  placeholder?: string;
-  button: string;
-  /** Initials shown as small avatars beside the proof line (optional). */
-  avatars?: string[];
-  /** e.g. "Read by 1,200 business owners" — only use real numbers. Empty hides the row. */
-  proof?: string;
-  stamp?: string;
-  /** {email} and {interests} placeholders. */
-  success: string;
-  resetLabel?: string;
-}
-
-export type NewsletterSection = SectionBase<"newsletter", NewsletterData>;
 
 export type CaseStudiesSection = SectionBase<
   "case_studies",
@@ -503,8 +391,7 @@ export type PageSection =
   | BlogFeedSection
   | ContactFormSection
   | ProjectFormSection
-  | LogoCarouselSection
-  | NewsletterSection;
+  | LogoCarouselSection;
 
 export type SectionType = PageSection["type"];
 

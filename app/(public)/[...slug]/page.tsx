@@ -43,7 +43,7 @@ export default async function CmsPage({ params }: PageProps<"/[...slug]">) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(settings.general.siteUrl, crumbs))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(settings.general.siteUrl, crumbs, page.canonicalUrl || path))} />
       {faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqLd(faqs))} />}
       <PageBanner
         eyebrow={page.banner?.eyebrow}

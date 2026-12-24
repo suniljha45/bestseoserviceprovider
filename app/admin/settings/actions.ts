@@ -12,7 +12,7 @@ const urlOk = (v: unknown) => !v || (typeof v === "string" && (v.startsWith("/")
 
 function validate(key: string, value: Record<string, unknown>) {
   if (key === "branding") {
-    for (const [k, v] of Object.entries(value)) if (!HEX.test(String(v))) throw new Error(`${k}: use a 6-digit hex colour like #1ea8aa`);
+    for (const [k, v] of Object.entries(value)) if (!HEX.test(String(v))) throw new Error(`${k}: use a 6-digit hex colour like #2479ff`);
   }
   if (key === "analytics" && value.gaMeasurementId && !GA.test(String(value.gaMeasurementId))) throw new Error("Google Analytics ID must look like G-XXXXXXXXXX");
   if (key === "whatsapp") {

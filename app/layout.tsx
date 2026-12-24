@@ -1,28 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Instrument_Serif, JetBrains_Mono, Poppins } from "next/font/google";
 import { getSettings } from "@/lib/content/repository";
 import "./globals.css";
 
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  display: "swap",
-});
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["500"],
-  display: "swap",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
@@ -66,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const ga = s.analytics.gaMeasurementId && /^G-[A-Z0-9]+$/.test(s.analytics.gaMeasurementId) ? s.analytics.gaMeasurementId : null;
 
   return (
-    <html lang="en" className={`${poppins.variable} ${instrument.variable} ${jetbrains.variable}`}>
+    <html lang="en">
       <head>
         <style>{`:root{${vars}}`}</style>
       </head>

@@ -10,9 +10,9 @@ export type Field =
   | { name: string; label: string; type: "group"; fields: Field[]; help?: string };
 
 export const CTA_VARIANTS = [
-  { value: "primary", label: "Primary (orange)" },
-  { value: "secondary", label: "Secondary (amber)" },
-  { value: "outline", label: "Outline" },
+  { value: "primary", label: "Primary (blue)" },
+  { value: "secondary", label: "Secondary (deep blue)" },
+  { value: "outline", label: "Outline (light grey pill)" },
   { value: "whatsapp", label: "WhatsApp (green)" },
   { value: "ghost", label: "Text link" },
 ];

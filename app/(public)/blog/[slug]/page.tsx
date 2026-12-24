@@ -51,7 +51,7 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(articleLd)} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(settings.general.siteUrl, crumbs))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(settings.general.siteUrl, crumbs, post.canonicalUrl || `/blog/${post.slug}`))} />
       <PageBanner eyebrow={category?.name} title={post.title} crumbs={crumbs} />
       <article className="container-site max-w-3xl py-12">
         <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-6 text-sm text-muted">

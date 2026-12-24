@@ -45,15 +45,24 @@ export function organizationLd(settings: WebsiteSettings, sameAs: string[]) {
   };
 }
 
-export function breadcrumbLd(siteUrl: string, crumbs: { label: string; href?: string }[]) {
+/**
+ * BreadcrumbList JSON-LD. Google requires `item` on every ListItem, so:
+ * the last crumb (the current page) gets `currentUrl` (its canonical URL),
+ * and middle crumbs without a real page (e.g. "Services" — /services has no page) are left
+ * out of the schema rather than pointing at a 404. The visible breadcrumb is unchanged.
+ */
+export function breadcrumbLd(siteUrl: string, crumbs: { label: string; href?: string }[], currentUrl: string) {
+  const items = crumbs
+    .map((c, i) => ({ name: c.label, href: i === crumbs.length - 1 ? currentUrl : c.href }))
+    .filter((c): c is { name: string; href: string } => Boolean(c.href));
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((c, i) => ({
+    itemListElement: items.map((c, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      name: c.label,
-      item: c.href ? absoluteUrl(siteUrl, c.href) : undefined,
+      name: c.name,
+      item: absoluteUrl(siteUrl, c.href),
     })),
   };
 }

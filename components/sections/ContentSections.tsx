@@ -1,3 +1,4 @@
+import { StatsReport } from "./StatsReport";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, Minus, Plus, Quote, Star } from "lucide-react";
@@ -10,6 +11,7 @@ import { Accent } from "@/components/ui/Accent";
 import { TestimonialWall } from "./TestimonialWall";
 import { TestimonialSocialWall } from "./TestimonialSocialWall";
 import { PricingPlans } from "./PricingPlans";
+import { PRICING_BUILDER } from "@/lib/content/seed/pages";
 import { ProcessSteps } from "./ProcessSteps";
 import { CtaTeamCard, type TeamContact } from "./CtaTeamCard";
 import { LinkedText } from "@/components/ui/LinkedText";
@@ -20,6 +22,7 @@ import { SectionHeading, SectionShell, type SectionContext } from "./shared";
 
 export function StatsBlock({ section }: { section: StatsSection }) {
   const d = section.data;
+  if (d.layout === "report") return <StatsReport section={section} />;
   return (
     <SectionShell style={{ paddingY: "sm", ...section.style }}>
       <SectionHeading heading={d} />
@@ -82,7 +85,7 @@ export function PricingBlock({ section, ctx }: { section: PricingSection; ctx: S
   const d = section.data;
   return (
     <SectionShell style={section.style}>
-      <PricingPlans heading={d} plans={d.plans} yearlyMonthsFree={d.yearlyMonthsFree} compare={d.compare} whatsappHref={ctx.whatsappHref} />
+      <PricingPlans heading={d} plans={d.plans} yearlyMonthsFree={d.yearlyMonthsFree} compare={d.compare} builder={d.builder?.addons?.length ? d.builder : d.compare?.some((g) => g.rows.length) ? PRICING_BUILDER : undefined} whatsappHref={ctx.whatsappHref} />
     </SectionShell>
   );
 }

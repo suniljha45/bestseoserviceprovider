@@ -1,4 +1,4 @@
-import type { CtaSection, LogoCarouselSection, Page, PageSection, PricingTableSection } from "../types";
+import type { CtaSection, LogoCarouselSection, NewsletterData, PricingBuilder, StatsSection, Page, PageSection, PricingTableSection } from "../types";
 
 const NOW = "2026-12-10T00:00:00.000Z";
 let sid = 0;
@@ -53,6 +53,35 @@ export const PRICING_EXTRAS = {
       { feature: "Dedicated strategist", values: ["no", "no", "no", "yes"] },
     ] },
   ],
+};
+
+/** Package builder under the pricing cards (used when the section has no builder of its own). */
+export const PRICING_BUILDER: PricingBuilder = {
+  title: "Pick a plan, then *build it out.*",
+  subtitle: "Choose a plan, add what you need and see your first invoice, timeline and go-live date straight away.",
+  addonsTitle: "Add-ons",
+  addons: [
+    { name: "Content writing", description: "4 SEO articles a month, researched and written by specialists.", price: 9000, billing: "month", weeks: 1, max: 1, includedIn: ["Digital Marketing"], includedMode: "all" },
+    { name: "Extra city / location page", description: "A landing page for each extra city or branch you serve.", price: 3500, billing: "once", weeks: 0.5, max: 5, includedIn: ["Digital Marketing"], includedMode: "one" },
+    { name: "Extra language", description: "Your key pages and keywords in another language.", price: 12000, billing: "once", weeks: 0.5, max: 3 },
+    { name: "Landing page build", description: "A conversion-focused page for ads or a new service.", price: 18000, billing: "once", weeks: 2, max: 1 },
+    { name: "Google Business Profile care", description: "Posts, photos, Q&A and review replies every month.", price: 2999, billing: "month", weeks: 0, max: 1 },
+    { name: "Fast-track onboarding", description: "A dedicated team to get you live sooner.", price: 18, billing: "percent", weeks: 25, max: 1 },
+  ],
+  phases: [
+    { label: "Audit", percent: 25 },
+    { label: "Strategy", percent: 20 },
+    { label: "Build", percent: 40 },
+    { label: "Launch", percent: 15 },
+  ],
+  split: [
+    { label: "on booking", percent: 40 },
+    { label: "at strategy sign-off", percent: 40 },
+    { label: "at launch", percent: 20 },
+  ],
+  ctaLabel: "Book a 30 minute call",
+  ctaUrl: "/free-consultation",
+  note: "Estimate only. Your final quote is confirmed on the call. Prices exclude GST.",
 };
 
 /** Homepage client logo carousel. SAMPLE brands (invented names, marked "Sample") until real clients are added. */
@@ -148,6 +177,28 @@ const order = (sections: PageSection[]) =>
   sections.map((s, i) => ({ ...s, sortOrder: i + 1 }));
 
 /* ---------------- Homepage ---------------- */
+/** Homepage results report under the hero (sample figures until the real numbers are entered in the admin). */
+export const STATS_REPORT_DATA: StatsSection["data"] = {
+  layout: "report",
+  eyebrow: "Client results report",
+  title: "Real growth for the businesses *we work with*",
+  periodLabel: "Last 12 months",
+  periodAllLabel: "Last 3 years",
+  endMonth: "2026-11",
+  updatedLabel: "Figures updated 1 December 2026",
+  sample: true,
+  items: [
+    { label: "Projects delivered", icon: "clipboard-check", value: "128", valueAll: "358", trend: "+18% vs last year", trendAll: "+82% in 3 years", unit: "projects",
+      series: [7, 8, 9, 9, 10, 11, 10, 12, 11, 12, 14, 15], seriesAll: [22, 24, 25, 27, 28, 29, 31, 30, 32, 34, 36, 40] },
+    { label: "Keywords on page 1", icon: "search", value: "240K", valueAll: "240K", trend: "+60% this year", trendAll: "+380% in 3 years", unit: "thousand keywords",
+      series: [150, 158, 165, 172, 181, 190, 198, 206, 214, 223, 231, 240], seriesAll: [50, 62, 75, 90, 104, 120, 138, 150, 172, 198, 220, 240] },
+    { label: "Client retention", icon: "users", value: "95%", valueAll: "93%", trend: "+2 pts", trendAll: "+5 pts", unit: "% retained",
+      series: [92, 92, 93, 93, 94, 94, 94, 95, 95, 95, 96, 95], seriesAll: [90, 90, 91, 91, 92, 92, 93, 93, 94, 94, 95, 95] },
+    { label: "Organic leads for clients", icon: "trending-up", value: "18,040", valueAll: "54,900", trend: "+41% vs last year", trendAll: "+142% in 3 years", unit: "leads",
+      series: [1100, 1180, 1250, 1320, 1400, 1470, 1530, 1610, 1690, 1760, 1830, 1900], seriesAll: [2600, 2900, 3300, 3700, 4100, 4500, 4900, 5200, 5500, 5800, 6100, 6300] },
+  ],
+};
+
 const home: Page = {
   id: "page_home",
   title: "Home",
@@ -177,34 +228,13 @@ const home: Page = {
         ctas: [],
         urlForm: { enabled: true, placeholder: "yourwebsite.com", buttonLabel: "Show Me What I'm Missing", targetPage: "/get-started" },
         backgroundVideo: { url: "/videos/hero-720.mp4", mobileUrl: "/videos/hero-480.mp4", poster: "/videos/hero-poster.jpg" },
-        stats: [
-          { value: "10+", label: "Years of experience" },
-          { value: "500+", label: "Projects delivered" },
-          { value: "1M+", label: "Keywords ranked" },
-          { value: "95%", label: "Client retention" },
-          { value: "24h", label: "Response time" },
-        ],
+        stats: [],
         image: null,
         note: "Reply within 1 business day",
         highlights: ["Transparent monthly reporting", "No long-term lock-in", "Dedicated account manager"],
       },
     },
-    {
-      id: id(),
-      type: "stats",
-      isEnabled: false,
-      sortOrder: 0,
-      style: { background: "white" },
-      data: {
-        title: "",
-        items: [
-          { value: "10+", label: "Years of experience" },
-          { value: "500+", label: "Projects delivered" },
-          { value: "1M+", label: "Keywords ranked" },
-          { value: "95%", label: "Client retention" },
-        ],
-      },
-    },
+    { id: id(), type: "stats", isEnabled: true, sortOrder: 0, style: { background: "surface" }, data: STATS_REPORT_DATA },
     {
       id: id(),
       type: "trust_strip",
@@ -586,9 +616,25 @@ const contactForm = (title: string): PageSection => ({
   },
 });
 
+/** Envelope newsletter block shown under the forms on the contact pages. Sign-ups land in Inquiries. */
+export const NEWSLETTER_DATA: NewsletterData = {
+  badge: "Free · one email a month",
+  title: "One practical SEO idea, *every single month*",
+  text: "Short, useful and written by the people doing the work — the fixes, tests and Google updates that actually move rankings. No spam, unsubscribe anytime.",
+  interests: ["Local SEO", "Google Ads", "AI search", "Technical SEO"],
+  placeholder: "you@company.com",
+  button: "Send me the brief",
+  avatars: [],
+  proof: "",
+  stamp: "You're in",
+  success: "We'll send {interests} to {email}. Look out for the first one next month.",
+  resetLabel: "Use a different email",
+};
+const newsletter = (): PageSection => ({ id: id(), type: "newsletter", isEnabled: true, sortOrder: 0, style: { background: "surface" }, data: NEWSLETTER_DATA });
+
 const contact: Page = {
   ...simplePage("contact", "Contact Us", "Let's *Talk Growth*", "Questions about SEO, PPC or our packages? We're here to help.", ""),
-  sections: order([contactForm("Send us a *message*")]),
+  sections: order([contactForm("Send us a *message*"), newsletter()]),
 };
 
 const freeConsultation: Page = {
@@ -596,6 +642,7 @@ const freeConsultation: Page = {
   sections: order([
     contactForm("Request your *free audit*"),
     { ...sampleTestimonials, id: id() },
+    newsletter(),
   ]),
 };
 
@@ -618,7 +665,7 @@ export const PROJECT_FORM_DATA = {
 
 const getStarted: Page = {
   ...simplePage("get-started", "Get Started", "Get Your Free *Growth Plan*", "Share a few details and a strategist will review your website and reply within 1 business day.", "", "landing"),
-  sections: order([{ id: id(), type: "project_form", isEnabled: true, sortOrder: 0, style: { background: "primary" }, data: PROJECT_FORM_DATA }]),
+  sections: order([{ id: id(), type: "project_form", isEnabled: true, sortOrder: 0, style: { background: "primary" }, data: PROJECT_FORM_DATA }, newsletter()]),
 };
 
 export const seedPages: Page[] = [

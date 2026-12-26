@@ -19,11 +19,14 @@ export function QuickLeadForm({
   whatsappHref,
   submitLabel,
   responseTime,
+  idPrefix = "q",
 }: {
   sourcePage: string;
   whatsappHref: string | null;
   submitLabel?: string;
   responseTime: string;
+  /** Prefix for element ids, so two forms can share a page (e.g. the popup and a sidebar). */
+  idPrefix?: string;
 }) {
   const [state, action, pending] = useActionState(submitInquiry, initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -87,20 +90,20 @@ export function QuickLeadForm({
   const input = "w-full min-w-0 rounded-lg border border-line bg-white py-2 pl-8 pr-2.5 text-base sm:text-[0.95rem] text-ink outline-none transition-shadow placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/20";
   const field = (name: string, label: string, Icon: typeof User, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <div>
-      <label htmlFor={`q-${name}`} className="mb-1 block text-[0.8rem] font-semibold text-ink">{label}</label>
+      <label htmlFor={`${idPrefix}-${name}`} className="mb-1 block text-[0.8rem] font-semibold text-ink">{label}</label>
       <div className="relative">
         <Icon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
-          id={`q-${name}`}
+          id={`${idPrefix}-${name}`}
           name={name}
           className={cn(input, err(name) && "border-red-400")}
           aria-invalid={!!err(name)}
-          aria-describedby={err(name) ? `q-e-${name}` : undefined}
+          aria-describedby={err(name) ? `${idPrefix}-e-${name}` : undefined}
           defaultValue={state.status === "error" ? state.values?.[name] : undefined}
           {...props}
         />
       </div>
-      {err(name) && <p id={`q-e-${name}`} className="mt-1 text-xs text-red-600">{err(name)}</p>}
+      {err(name) && <p id={`${idPrefix}-e-${name}`} className="mt-1 text-xs text-red-600">{err(name)}</p>}
     </div>
   );
 
@@ -119,12 +122,12 @@ export function QuickLeadForm({
         {field("website", "Website", Globe, { inputMode: "url", placeholder: "Optional" })}
       </div>
       <div>
-        <label htmlFor="q-message" className="mb-1 block text-[0.8rem] font-semibold text-ink">
+        <label htmlFor={`${idPrefix}-message`} className="mb-1 block text-[0.8rem] font-semibold text-ink">
           Business challenges <span className="font-normal text-muted">(optional)</span>
         </label>
         <div className="relative">
           <MessageSquareText className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted" aria-hidden="true" />
-          <textarea id="q-message" name="message" rows={2} className={cn(input, "resize-y")} placeholder="e.g. low traffic, few leads, not showing on Google Maps…" />
+          <textarea id={`${idPrefix}-message`} name="message" rows={2} className={cn(input, "resize-y")} placeholder="e.g. low traffic, few leads, not showing on Google Maps…" />
         </div>
       </div>
       {state.status === "error" && !state.fieldErrors && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{state.message}</p>}

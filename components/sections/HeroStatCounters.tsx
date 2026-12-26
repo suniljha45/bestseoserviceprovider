@@ -37,19 +37,17 @@ export function HeroStatCounters({ items }: { items: Item[] }) {
       setProgress(t);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
+    // The final numbers stay on screen until the bar is actually visible; only then do they
+    // drop to zero and count up. So a bar that never scrolls fully into view never shows zeros.
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
         raf = requestAnimationFrame(tick);
       },
-      { threshold: 0.4 },
+      { threshold: 0.01 },
     );
-    // Reset to zero just before observing; the first frame paints the zeros, then counting starts.
-    raf = requestAnimationFrame(() => {
-      setProgress(0);
-      io.observe(el);
-    });
+    io.observe(el);
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);

@@ -15,7 +15,8 @@ import { CtaTeamCard, type TeamContact } from "./CtaTeamCard";
 import { LinkedText } from "@/components/ui/LinkedText";
 import { CtaButton } from "@/components/ui/CtaButton";
 import { Icon } from "@/components/ui/Icon";
-import { cn, normalizeWhatsappNumber, whatsappLink } from "@/lib/utils";
+import { CurrencySelect, LocalPrice } from "@/components/ui/Currency";
+import { cn, normalizeWhatsappNumber, responseTime, whatsappLink } from "@/lib/utils";
 import { SectionHeading, SectionShell, type SectionContext } from "./shared";
 
 export function StatsBlock({ section }: { section: StatsSection }) {
@@ -91,7 +92,8 @@ export function PricingTableBlock({ section, ctx }: { section: PricingTableSecti
   const d = section.data;
   return (
     <SectionShell style={section.style}>
-      <SectionHeading heading={d} />
+      <SectionHeading heading={d} className="mb-6 md:mb-8" />
+      <div className="mb-4 flex justify-center"><CurrencySelect /></div>
       <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line shadow-[var(--shadow-card)]">
         <table className="w-full min-w-[640px] border-collapse bg-white text-left text-[0.93rem]">
           <caption className="sr-only">{d.title.replace(/\*/g, "")}</caption>
@@ -102,7 +104,7 @@ export function PricingTableBlock({ section, ctx }: { section: PricingTableSecti
                 <th key={p.name} scope="col" className={cn("p-5 text-center align-top", p.highlighted ? "bg-primary-dark text-white" : "bg-surface")}>
                   <span className={cn("block text-lg font-semibold", p.highlighted ? "text-white" : "text-ink")}>{p.name}</span>
                   <span className="mt-1 block font-mono text-2xl font-medium">
-                    {p.price}
+                    <LocalPrice price={p.price} />
                     {p.period && <span className="text-sm font-normal opacity-75">{p.period}</span>}
                   </span>
                 </th>
@@ -280,7 +282,7 @@ export function CtaBlock({ section, ctx }: { section: CtaSection; ctx: SectionCo
       const message = (m.message || "Hi {name}, I'd like to discuss SEO for my business.").replace(/{name}/g, m.name);
       const own = m.whatsapp ? normalizeWhatsappNumber(m.whatsapp) : null;
       const href = own && wa.enabled ? `https://wa.me/${own}?text=${encodeURIComponent(message)}` : whatsappLink(wa, { message });
-      return { name: m.name, role: m.role, photo: m.photo ?? null, replyTime: m.replyTime, href };
+      return { name: m.name, role: m.role, photo: m.photo ?? null, replyTime: responseTime(ctx.settings.contact).replace(/^we reply/i, "replies"), href };
     });
     return (
       <SectionShell style={{ background: "surface", ...section.style }}>

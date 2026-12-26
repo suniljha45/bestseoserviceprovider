@@ -80,7 +80,7 @@ test("inquiry validation", () => {
   const ok = { name: "Asha", email: "asha@example.com", phone: "+91 98765 43210", website: "example.com", service: "SEO", message: "Need help with SEO please" };
   assert.ok(inquirySchema.safeParse(ok).success);
   assert.ok(!inquirySchema.safeParse({ ...ok, email: "nope" }).success);
-  assert.ok(!inquirySchema.safeParse({ ...ok, message: "short" }).success);
+  assert.ok(inquirySchema.safeParse({ ...ok, message: "" }).success); // message is optional
   assert.ok(!inquirySchema.safeParse({ ...ok, phone: "<script>" }).success);
   assert.ok(!inquirySchema.safeParse({ ...ok, name: "A" }).success);
 });

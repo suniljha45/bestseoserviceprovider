@@ -8,6 +8,7 @@ import { PostCard } from "@/components/blog/PostCard";
 import { ToolCard } from "@/components/tools/ToolCard";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { SectionHeading, SectionShell, type SectionContext } from "./shared";
+import { formatPhone, realAddress, responseTime, telHref } from "@/lib/utils";
 
 /** Shows active, in-window offers. Renders nothing when there are none. */
 export async function OffersBlock({ section, ctx }: { section: OffersSection; ctx: SectionContext }) {
@@ -78,15 +79,16 @@ export function ContactFormBlock({ section, ctx }: { section: ContactFormSection
   const d = section.data;
   const c = ctx.settings.contact;
   return (
-    <SectionShell style={section.style}>
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+    <SectionShell style={{ paddingY: "sm", ...section.style }}>
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_1.3fr]">
         <div>
-          <SectionHeading heading={d} align="left" className="mb-8" />
+          <SectionHeading heading={d} align="left" className="mb-6 md:mb-6" />
           {d.showContactDetails && (
             <ul className="space-y-4">
-              <li className="flex gap-3"><Phone className="mt-0.5 size-5 text-primary" aria-hidden="true" /><a href={`tel:${c.phone.replace(/\s/g, "")}`} className="font-medium text-ink">{c.phone}</a></li>
+              <li className="flex gap-3"><Phone className="mt-0.5 size-5 text-primary" aria-hidden="true" /><a href={telHref(c.phone)} className="font-medium text-ink">{formatPhone(c.phone)}</a></li>
               <li className="flex gap-3"><Mail className="mt-0.5 size-5 text-primary" aria-hidden="true" /><a href={`mailto:${c.email}`} className="font-medium text-ink">{c.email}</a></li>
-              <li className="flex gap-3"><MapPin className="mt-0.5 size-5 text-primary" aria-hidden="true" /><span>{c.address}</span></li>
+              {realAddress(c.address) && <li className="flex gap-3"><MapPin className="mt-0.5 size-5 text-primary" aria-hidden="true" /><span>{realAddress(c.address)}</span></li>}
+              <li className="flex gap-3"><Clock className="mt-0.5 size-5 text-primary" aria-hidden="true" /><span>{responseTime(c)}</span></li>
               {c.hours && <li className="flex gap-3"><Clock className="mt-0.5 size-5 text-primary" aria-hidden="true" /><span>{c.hours}</span></li>}
               {ctx.whatsappHref && (
                 <li>
@@ -98,8 +100,8 @@ export function ContactFormBlock({ section, ctx }: { section: ContactFormSection
             </ul>
           )}
         </div>
-        <div className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-card-hover)] md:p-8">
-          <ContactForm services={d.services} sourcePage={ctx.pathname} />
+        <div className="rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[var(--shadow-card-hover)] md:p-6">
+          <ContactForm services={d.services} sourcePage={ctx.pathname} responseTime={responseTime(c)} />
         </div>
       </div>
     </SectionShell>

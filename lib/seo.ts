@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { Page, WebsiteSettings } from "./content/types";
-import { absoluteUrl } from "./utils";
+import { absoluteUrl, realAddress } from "./utils";
 import { plain } from "@/components/ui/Accent";
 import { stripLinks } from "@/components/ui/LinkedText";
 
@@ -39,7 +39,7 @@ export function organizationLd(settings: WebsiteSettings, sameAs: string[]) {
     url: settings.general.siteUrl,
     email: settings.contact.email,
     telephone: settings.contact.phone,
-    address: settings.contact.address,
+    address: realAddress(settings.contact.address) || undefined,
     logo: settings.general.logo?.url,
     sameAs,
   };

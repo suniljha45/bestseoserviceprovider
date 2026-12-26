@@ -3,7 +3,7 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { getCurrentYear, getMenu, getSettings, getSocialLinks } from "@/lib/content/repository";
 import { Logo } from "@/components/ui/Logo";
 import { BrandIcon } from "@/components/ui/BrandIcon";
-import { whatsappLink } from "@/lib/utils";
+import { formatPhone, realAddress, telHref, whatsappLink } from "@/lib/utils";
 
 export async function Footer() {
   const [settings, columns, legal, social, year] = await Promise.all([
@@ -64,16 +64,18 @@ export async function Footer() {
           <ul className="space-y-3">
             <li className="flex gap-2.5">
               <Phone className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <a href={`tel:${settings.contact.phone.replace(/\s/g, "")}`} className="text-white/80 hover:text-white">{settings.contact.phone}</a>
+              <a href={telHref(settings.contact.phone)} className="text-white/80 hover:text-white">{formatPhone(settings.contact.phone)}</a>
             </li>
             <li className="flex gap-2.5">
               <Mail className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
               <a href={`mailto:${settings.contact.email}`} className="break-all text-white/80 hover:text-white">{settings.contact.email}</a>
             </li>
-            <li className="flex gap-2.5">
-              <MapPin className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{settings.contact.address}</span>
-            </li>
+            {realAddress(settings.contact.address) && (
+              <li className="flex gap-2.5">
+                <MapPin className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>{realAddress(settings.contact.address)}</span>
+              </li>
+            )}
             {settings.contact.hours && (
               <li className="flex gap-2.5">
                 <Clock className="mt-1 size-4 shrink-0 text-primary" aria-hidden="true" />

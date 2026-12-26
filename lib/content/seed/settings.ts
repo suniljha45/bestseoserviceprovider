@@ -20,8 +20,9 @@ export const seedSettings: WebsiteSettings = {
   contact: {
     email: "hello@example.com",
     phone: "+91 00000 00000",
-    address: "Your office address, City, Country",
+    address: "",
     hours: "Mon – Sat, 9:30 AM – 6:30 PM",
+    responseTime: "We reply within 1 business day",
   },
   whatsapp: {
     enabled: true,

@@ -53,3 +53,22 @@ export function absoluteUrl(siteUrl: string, path: string) {
 export function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
+
+/** Site-wide response-time message (Admin → Contact information). */
+export function responseTime(contact: WebsiteSettings["contact"]) {
+  return contact.responseTime?.trim() || "We reply within 1 business day";
+}
+
+/** The admin placeholder address must never show on the live site. */
+export function realAddress(address: string | undefined) {
+  const a = (address ?? "").trim();
+  return !a || /your office address|city, country/i.test(a) ? "" : a;
+}
+
+/** "+91  6207788681" → "+91 62077 88681"; the tel: link uses digits only. */
+export function formatPhone(phone: string) {
+  const d = phone.replace(/[^\d+]/g, "");
+  const m = d.match(/^\+91(\d{5})(\d{5})$/);
+  return m ? `+91 ${m[1]} ${m[2]}` : phone.replace(/\s+/g, " ").trim();
+}
+export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;

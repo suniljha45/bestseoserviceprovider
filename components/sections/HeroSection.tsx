@@ -8,6 +8,7 @@ import { CtaButton } from "@/components/ui/CtaButton";
 import { SectionShell, type SectionContext } from "./shared";
 import { HeroUrlForm } from "./HeroUrlForm";
 import { HeroVideo } from "./HeroVideo";
+import { formatPhone, responseTime, telHref } from "@/lib/utils";
 
 export function HeroSection({ section, ctx }: { section: T; ctx: SectionContext }) {
   const d = section.data;
@@ -47,13 +48,13 @@ export function HeroSection({ section, ctx }: { section: T; ctx: SectionContext 
               ))}
             </div>
           )}
-          {d.note && (
+          {(d.note || d.ctas.length > 0 || d.urlForm?.enabled) && (
             <p className="mt-4 flex flex-wrap items-center gap-1.5 text-sm text-muted">
               <Clock className="size-4" aria-hidden="true" />
               {d.urlForm?.enabled && ctx.settings.contact.phone && (
-                <>or call <a href={`tel:${ctx.settings.contact.phone.replace(/s/g, "")}`} className="font-semibold text-ink underline underline-offset-4">{ctx.settings.contact.phone}</a> ·</>
+                <>or call <a href={telHref(ctx.settings.contact.phone)} className="font-semibold text-ink underline underline-offset-4">{formatPhone(ctx.settings.contact.phone)}</a> ·</>
               )}{" "}
-              {d.note}
+              {responseTime(ctx.settings.contact)}
             </p>
           )}
         </div>
@@ -138,23 +139,35 @@ function VideoHero({ section, ctx }: { section: T; ctx: SectionContext }) {
               ))}
             </ul>
           )}
+          {/* Main CTAs (WhatsApp first), then the website-audit box as a second option. */}
+          {d.ctas.length > 0 && (
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              {d.ctas.map((c) => (
+                <CtaButton
+                  key={c.label}
+                  cta={c}
+                  size="lg"
+                  whatsappHref={ctx.whatsappHref}
+                  arrow={c.variant === "primary"}
+                  // Outline buttons over the dark video: white outline so they read clearly.
+                  className={c.variant === "outline" ? "!border-2 !border-white/85 !bg-white/10 !text-white backdrop-blur hover:!bg-white hover:!text-ink" : undefined}
+                />
+              ))}
+            </div>
+          )}
           {d.urlForm?.enabled && (
-            <div className="mt-8 flex w-full justify-center">
+            <div className={d.ctas.length > 0 ? "mt-6 flex w-full flex-col items-center" : "mt-8 flex w-full flex-col items-center"}>
+              {d.ctas.length > 0 && <p className="mb-2.5 text-sm font-medium text-white/85">Or get a free audit of your website</p>}
               <HeroUrlForm placeholder={d.urlForm.placeholder || "yourwebsite.com"} buttonLabel={d.urlForm.buttonLabel || "Show Me What I'm Missing"} targetPage={d.urlForm.targetPage || "/get-started"} />
             </div>
           )}
-          {d.ctas.length > 0 && (
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              {d.ctas.map((c) => <CtaButton key={c.label} cta={c} size="lg" whatsappHref={ctx.whatsappHref} arrow={c.variant === "primary"} />)}
-            </div>
-          )}
-          {d.note && (
+          {(d.note || d.ctas.length > 0 || d.urlForm?.enabled) && (
             <p className="mt-4 flex flex-wrap items-center justify-center gap-1.5 text-sm text-white/80">
               <Clock className="size-4" aria-hidden="true" />
-              {d.urlForm?.enabled && phone && (
-                <>or call <a href={`tel:${phone.replace(/s/g, "")}`} className="font-semibold text-white underline underline-offset-4">{phone}</a> ·</>
+              {d.urlForm?.enabled && phone && !d.ctas.some((c) => c.url.startsWith("tel:")) && (
+                <>or call <a href={telHref(phone)} className="font-semibold text-white underline underline-offset-4">{formatPhone(phone)}</a> ·</>
               )}{" "}
-              {d.note}
+              {responseTime(ctx.settings.contact)}
             </p>
           )}
         </div>

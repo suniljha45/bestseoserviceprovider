@@ -9,8 +9,8 @@ const initial: InquiryState = { status: "idle" };
 
 /**
  * Inquiry form (no login). Variants:
- *  - "contact": name, email, phone, website, service, message (message required)
- *  - "project": first name, email*, phone*, website (prefillable), looking for*, challenges (optional)
+ *  - "contact": name*, email*, phone, service, message (only name + email required)
+ *  - "project": first name*, phone*, email, website (prefillable), looking for, challenges
  */
 export function ContactForm({
   services,
@@ -20,6 +20,7 @@ export function ContactForm({
   submitLabel,
   dark = false,
   idPrefix = "f",
+  responseTime = "We reply within 1 business day",
 }: {
   services: string[];
   sourcePage: string;
@@ -29,6 +30,8 @@ export function ContactForm({
   dark?: boolean;
   /** Prefix for element ids, so two forms can share a page. */
   idPrefix?: string;
+  /** Site-wide response-time message (Admin → Contact information). */
+  responseTime?: string;
 }) {
   const [state, action, pending] = useActionState(submitInquiry, initial);
   // Set after mount, so the server can tell bots (instant submit) from people.
@@ -42,7 +45,7 @@ export function ContactForm({
       <div className="flex flex-col items-center py-10 text-center" role="status">
         <CheckCircle2 className="size-14 text-success" aria-hidden="true" />
         <h3 className="mt-4 text-2xl">Thank you!</h3>
-        <p className="mt-2 max-w-sm text-muted">Your inquiry has been received. Our team will get back to you within 1 business day.</p>
+        <p className="mt-2 max-w-sm text-muted">Your inquiry has been received. {responseTime}.</p>
         <p className="mt-3 font-mono text-sm text-ink">Reference: {state.id}</p>
       </div>
     );
@@ -60,7 +63,7 @@ export function ContactForm({
   );
 
   return (
-    <form action={action} noValidate className={cn("grid gap-5", dark && "text-ink")}>
+    <form action={action} noValidate className={cn("grid gap-4", dark && "text-ink")}>
       <input type="hidden" name="sourcePage" value={sourcePage} />
       <input type="hidden" name="variant" value={variant} />
       <input ref={startedRef} type="hidden" name="form_started_at" defaultValue="" />
@@ -69,27 +72,42 @@ export function ContactForm({
         <label htmlFor={`${idPrefix}-hp`}>Leave this field empty</label>
         <input id={`${idPrefix}-hp`} name="hp_extra_info" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {field("name", project ? "First name *" : "Full name *", { autoComplete: project ? "given-name" : "name", required: true })}
-        {field("email", "Email *", { type: "email", autoComplete: "email", required: true })}
-        {field("phone", project ? "Phone number *" : "Phone", { type: "tel", autoComplete: "tel", required: project })}
-        {field("website", "Website URL", { placeholder: "example.com", inputMode: "url", defaultValue: val("website") ?? defaultWebsite })}
+        {project
+          ? field("phone", "Phone number *", { type: "tel", autoComplete: "tel", required: true })
+          : field("email", "Email *", { type: "email", autoComplete: "email", required: true })}
+        {project
+          ? field("email", "Email (optional)", { type: "email", autoComplete: "email" })
+          : field("phone", "Phone (optional)", { type: "tel", autoComplete: "tel" })}
+        {project
+          ? field("website", "Website URL (optional)", { placeholder: "example.com", inputMode: "url", defaultValue: val("website") ?? defaultWebsite })
+          : (
+            <div>
+              <label htmlFor={`${idPrefix}-service`} className="label">Service (optional)</label>
+              <select key={val("service") ?? "init"} id={`${idPrefix}-service`} name="service" className="input" defaultValue={val("service") ?? ""}>
+                <option value="">Please select</option>
+                {services.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+          )}
       </div>
+      {project && (
+        <div>
+          <label htmlFor={`${idPrefix}-service`} className="label">Looking for (optional)</label>
+          <select key={val("service") ?? "init"} id={`${idPrefix}-service`} name="service" className="input" defaultValue={val("service") ?? ""}>
+            <option value="">Please select</option>
+            {services.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
+      )}
       <div>
-        <label htmlFor={`${idPrefix}-service`} className="label">{project ? "Looking for *" : "Service you're interested in"}</label>
-        <select key={val("service") ?? "init"} id={`${idPrefix}-service`} name="service" className="input" defaultValue={val("service") ?? ""} required={project} aria-invalid={!!err("service")}>
-          <option value="">Please select</option>
-          {services.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-        {err("service") && <p className="mt-1 text-xs text-red-600">{err("service")}</p>}
-      </div>
-      <div>
-        <label htmlFor={`${idPrefix}-message`} className="label">{project ? "What are your business challenges?" : "Message *"}</label>
-        <textarea id={`${idPrefix}-message`} name="message" defaultValue={val("message")} rows={project ? 4 : 5} className="input" required={!project} aria-invalid={!!err("message")} placeholder={project ? "e.g. low traffic, few leads, not showing on Google Maps…" : "Tell us about your business and goals"} />
+        <label htmlFor={`${idPrefix}-message`} className="label">{project ? "Business challenges (optional)" : "Message (optional)"}</label>
+        <textarea id={`${idPrefix}-message`} name="message" defaultValue={val("message")} rows={3} className="input" aria-invalid={!!err("message")} placeholder={project ? "e.g. low traffic, few leads, not showing on Google Maps…" : "Tell us about your business and goals"} />
         {err("message") && <p className="mt-1 text-xs text-red-600">{err("message")}</p>}
       </div>
       {state.status === "error" && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{state.message}</p>}
-      <button type="submit" disabled={pending} className={cn("btn-fx inline-flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,var(--color-accent),var(--color-accent-hover))] px-6 py-3.5 font-semibold text-white shadow-[0_10px_24px_-10px_var(--color-accent)] disabled:opacity-60", project && "sm:w-fit sm:px-10")}>
+      <button type="submit" disabled={pending} className={cn("btn-fx inline-flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,var(--color-accent),var(--color-accent-hover))] px-6 py-3 font-semibold text-white shadow-[0_10px_24px_-10px_var(--color-accent)] disabled:opacity-60", project && "sm:w-fit sm:px-10")}>
         {pending ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Send className="size-5" aria-hidden="true" />}
         {pending ? "Sending…" : submitLabel ?? (project ? "Submit" : "Send Inquiry")}
       </button>

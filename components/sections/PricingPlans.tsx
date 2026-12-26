@@ -6,8 +6,8 @@ import type { Heading, PricingCompareGroup, PricingPlan } from "@/lib/content/ty
 import { CtaButton } from "@/components/ui/CtaButton";
 import { SectionHeading } from "./shared";
 import { cn } from "@/lib/utils";
+import { CurrencySelect, useCurrency } from "@/components/ui/Currency";
 
-const inr = (n: number) => n.toLocaleString("en-IN");
 
 /** "₹24,999" → { currency: "₹", amount: 24999 }; null when the price isn't a plain number ("Custom"). */
 function parsePrice(price: string) {
@@ -66,8 +66,9 @@ export function PricingPlans({
     <>
       <SectionHeading heading={heading} className="mb-8 md:mb-10" />
 
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3" data-reveal>
       {free > 0 && (
-        <div className="mb-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-3" data-reveal>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
           <div role="group" aria-label="Billing period" className="price-toggle relative grid grid-cols-2 rounded-full border border-line bg-white p-1 shadow-[var(--shadow-card)]">
             <span aria-hidden="true" className={cn("price-toggle-knob absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-primary-dark shadow-[0_8px_18px_-8px_var(--color-primary-dark)]", yearly && "translate-x-full")} />
             {(["Monthly", "Yearly"] as const).map((label) => {
@@ -94,6 +95,8 @@ export function PricingPlans({
           </span>
         </div>
       )}
+        <CurrencySelect />
+      </div>
 
       <div
         ref={rowRef}
@@ -132,16 +135,18 @@ export function PricingPlans({
 }
 
 function PlanCard({ plan: p, yearly, free, whatsappHref }: { plan: PricingPlan; yearly: boolean; free: number; whatsappHref: string | null }) {
+  // Prices are typed in INR; the visitor sees their own currency (friendly-rounded).
+  const cur = useCurrency();
   const parsed = parsePrice(p.price);
-  const monthly = parsed?.amount ?? 0;
+  const monthly = parsed ? cur.monthly(parsed.amount) : 0;
   const perMonth = parsed ? (yearly ? Math.round((monthly * (12 - free)) / 12) : monthly) : 0;
-  const priceText = parsed ? `${parsed.currency}${inr(perMonth)}` : p.price;
+  const priceText = parsed ? cur.format(perMonth) : p.price;
   const dark = Boolean(p.highlighted);
   const note = !parsed || free === 0
     ? "Billed monthly · cancel anytime"
     : yearly
-      ? `${parsed.currency}${inr(monthly * (12 - free))} billed yearly, you save ${parsed.currency}${inr(monthly * free)}`
-      : `Billed monthly · or save ${parsed.currency}${inr(monthly * free)} yearly`;
+      ? `${cur.format(monthly * (12 - free))} billed yearly, you save ${cur.format(monthly * free)}`
+      : `Billed monthly · or ${cur.format(monthly * (12 - free))}/year (save ${cur.format(monthly * free)})`;
 
   return (
     <article
@@ -227,11 +232,12 @@ function CompareTable({
     if (!t || /^(no|–|-|false)$/i.test(t)) return <Minus className="mx-auto size-4 text-[#b9bab9]" aria-label="Not included" />;
     return <span className="text-sm font-medium text-ink">{t}</span>;
   };
+  const cur = useCurrency();
   const priceOf = (p: PricingPlan) => {
     const parsed = parsePrice(p.price);
     if (!parsed) return p.price;
-    const v = yearly && free > 0 ? Math.round((parsed.amount * (12 - free)) / 12) : parsed.amount;
-    return `${parsed.currency}${inr(v)}`;
+    const m = cur.monthly(parsed.amount);
+    return cur.format(yearly && free > 0 ? Math.round((m * (12 - free)) / 12) : m);
   };
   const hide = (i: number) => i !== mobilePlan && "max-md:hidden";
   return (

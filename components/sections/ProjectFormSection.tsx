@@ -5,6 +5,7 @@ import { Accent } from "@/components/ui/Accent";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { PrefilledProjectForm } from "./PrefilledProjectForm";
 import { SectionShell, type SectionContext } from "./shared";
+import { formatPhone, responseTime, telHref } from "@/lib/utils";
 
 /** "Let's discuss your project" — detailed lead form, contact card, next steps and a quote. */
 export function ProjectFormBlock({ section, ctx }: { section: T; ctx: SectionContext }) {
@@ -14,13 +15,13 @@ export function ProjectFormBlock({ section, ctx }: { section: T; ctx: SectionCon
     ...(d.showContactDetails !== false
       ? [
           { label: "Email us", value: c.email, href: `mailto:${c.email}`, icon: Mail },
-          { label: "Call us", value: c.phone, href: `tel:${c.phone.replace(/\s/g, "")}`, icon: Phone },
-          ...(ctx.whatsappHref ? [{ label: "WhatsApp", value: "Chat with us instantly", href: ctx.whatsappHref, icon: MessageCircle }] : []),
+          { label: "Call us", value: formatPhone(c.phone), href: telHref(c.phone), icon: Phone },
+          ...(ctx.whatsappHref ? [{ label: "WhatsApp", value: `Chat with us — ${responseTime(c).replace(/^We /, "we ")}`, href: ctx.whatsappHref, icon: MessageCircle }] : []),
         ]
       : []),
     ...(d.sideItems ?? []).map((i) => ({ ...i, icon: null })),
   ];
-  const formProps = { services: d.services, sourcePage: ctx.pathname, variant: "project" as const, submitLabel: d.submitLabel || "Submit" };
+  const formProps = { services: d.services, sourcePage: ctx.pathname, variant: "project" as const, submitLabel: d.submitLabel || "Submit", responseTime: responseTime(c) };
 
   return (
     <SectionShell style={{ background: "primary", ...section.style }}>

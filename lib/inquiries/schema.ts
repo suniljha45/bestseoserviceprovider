@@ -14,22 +14,33 @@ const website = z
   .max(300)
   .refine((v) => v === "" || /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/.*)?$/i.test(v), "Please enter a valid website");
 
-/** Standard contact form. */
+const optionalEmail = z
+  .string()
+  .trim()
+  .max(200)
+  .refine((v) => v === "" || z.email().safeParse(v).success, "Please enter a valid email");
+
+/** Standard contact form: name + email required, everything else optional. */
 export const inquirySchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(100),
   email: z.string().trim().max(200).pipe(z.email("Please enter a valid email")),
   phone,
   website,
   service: z.string().trim().max(100),
-  message: z.string().trim().min(10, "Please tell us a little more (10+ characters)").max(5000),
+  message: z.string().trim().max(5000),
   sourcePage: z.string().max(300).optional(),
 });
 
-/** "Let's discuss your project" form: phone + service required, message optional. */
-export const projectInquirySchema = inquirySchema.extend({
+/** Popup quick form: name + phone required (we reply on WhatsApp/phone), email optional. */
+export const quickInquirySchema = inquirySchema.extend({
+  email: optionalEmail,
   phone: phone.refine((v) => v.length > 0, "Please enter your phone number"),
-  service: z.string().trim().min(1, "Please choose what you're looking for").max(100),
-  message: z.string().trim().max(5000),
+});
+
+/** "Let's discuss your project" form: name + phone required; email, service and message optional. */
+export const projectInquirySchema = inquirySchema.extend({
+  email: optionalEmail,
+  phone: phone.refine((v) => v.length > 0, "Please enter your phone number"),
 });
 
 export type InquiryInput = z.infer<typeof inquirySchema>;

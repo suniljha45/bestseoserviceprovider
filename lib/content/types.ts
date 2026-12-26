@@ -42,6 +42,8 @@ export interface WebsiteSettings {
     phoneAlt?: string;
     address: string;
     hours?: string;
+    /** One response-time promise used everywhere (forms, hero, popup, WhatsApp). */
+    responseTime?: string;
   };
   whatsapp: {
     enabled: boolean;
@@ -83,6 +85,8 @@ export interface SitePopupSettings {
   badge: string;
   title: string; // *words* highlighted
   text: string;
+  /** Short lines under the title, e.g. "SEO – Higher Google search rankings". */
+  points?: string[];
   image: MediaRef | null;
   content: "form" | "button";
   services: string[];

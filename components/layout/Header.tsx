@@ -60,8 +60,8 @@ export async function Header() {
             <Logo general={settings.general} />
           </Link>
           <div className="flex min-w-0 items-center gap-2">
-            {/* Phones/tablets: call + WhatsApp always one tap away */}
-            <div className="flex items-center gap-2 xl:hidden">
+            {/* Tablets only: phones already have the Call | WhatsApp bar at the bottom. */}
+            <div className="hidden items-center gap-2 md:flex xl:hidden">
               {phone && (
                 <a href={telHref(phone)} aria-label={`Call ${formatPhone(phone)}`} className="grid size-11 place-items-center rounded-full border border-primary-dark/25 text-primary-dark">
                   <Phone className="size-5" aria-hidden="true" />

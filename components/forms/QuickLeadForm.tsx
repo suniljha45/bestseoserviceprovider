@@ -149,7 +149,7 @@ export function QuickLeadForm({
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-2.5">
+    <form onSubmit={onSubmit} noValidate className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
       <input type="hidden" name="sourcePage" value={sourcePage} />
       <input type="hidden" name="variant" value="quick" />
       <input ref={startedRef} type="hidden" name="form_started_at" defaultValue="" />
@@ -196,9 +196,9 @@ export function QuickLeadForm({
 
       {/* Small sum against bots */}
       <div>
-        <div className={cn("flex items-center gap-3 rounded-lg border bg-primary-soft/40 px-3 py-2", err("cap") ? "border-red-400" : "border-line")}>
+        <div className={cn("flex min-w-0 items-center gap-2 rounded-lg border bg-primary-soft/40 px-2.5 py-2 sm:gap-3 sm:px-3", err("cap") ? "border-red-400" : "border-line")}>
           <ShieldCheck className="size-5 shrink-0 text-primary-dark" aria-hidden="true" />
-          <span className="rounded-md bg-primary-dark px-3 py-1.5 text-sm font-bold tabular-nums text-white" aria-hidden="true">
+          <span className="shrink-0 rounded-md bg-primary-dark px-2.5 py-1.5 text-sm font-bold tabular-nums text-white" aria-hidden="true">
             {sum ? `${sum[0]} + ${sum[1]}` : "…"}
           </span>
           <span className="text-muted" aria-hidden="true">=</span>
@@ -211,7 +211,7 @@ export function QuickLeadForm({
             maxLength={2}
             placeholder="?"
             autoComplete="off"
-            className="h-9 w-16 rounded-md border border-line bg-white text-center text-base font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="h-9 w-14 min-w-0 rounded-md border border-line bg-white text-center text-base font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             aria-invalid={!!err("cap")}
           />
           <button type="button" onClick={newSum} aria-label="New sum" className="ml-auto grid size-8 place-items-center rounded-full text-primary-dark transition-colors hover:bg-white">

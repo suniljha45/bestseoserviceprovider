@@ -45,16 +45,18 @@ export default async function CmsPage({ params }: PageProps<"/[...slug]">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd(settings.general.siteUrl, crumbs, page.canonicalUrl || path))} />
       {faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqLd(faqs))} />}
-      <PageBanner
-        eyebrow={page.banner?.eyebrow}
-        title={page.banner?.title ?? page.title}
-        description={page.banner?.description}
-        image={page.banner?.image}
-        crumbs={crumbs}
-      />
+      {!page.banner?.hidden && (
+        <PageBanner
+          eyebrow={page.banner?.eyebrow}
+          title={page.banner?.title ?? page.title}
+          description={page.banner?.description}
+          image={page.banner?.image}
+          crumbs={crumbs}
+        />
+      )}
       <SectionRenderer
         sections={page.sections}
-        ctx={{ settings, whatsappHref: whatsappLink(settings.whatsapp, { path }), pathname: path }}
+        ctx={{ settings, whatsappHref: whatsappLink(settings.whatsapp, { path }), pathname: path, bannerHidden: Boolean(page.banner?.hidden) }}
       />
     </>
   );

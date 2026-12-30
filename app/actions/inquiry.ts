@@ -19,6 +19,14 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
   const variant = v === "project" ? "project" : v === "quick" ? "quick" : "contact";
   // Echo what the visitor typed back on errors (React resets forms after an action).
   const values = Object.fromEntries(["name", "email", "phone", "website", "service", "message"].map((k) => [k, String(formData.get(k) ?? "").slice(0, 5000)]));
+  // Quick form: the small sum (two numbers 1–9) must be answered correctly.
+  if (variant === "quick") {
+    const a = Number(formData.get("cap_a"));
+    const b = Number(formData.get("cap_b"));
+    const ans = Number(String(formData.get("cap_ans") ?? "").trim());
+    const ok = [a, b].every((n) => Number.isInteger(n) && n >= 1 && n <= 9) && ans === a + b;
+    if (!ok) return { status: "error", message: "Please solve the sum and try again.", fieldErrors: { cap: ["Please solve the sum"] } };
+  }
   const schema = variant === "project" ? projectInquirySchema : variant === "quick" ? quickInquirySchema : inquirySchema;
   const parsed = schema.safeParse({
     name: formData.get("name") ?? "",

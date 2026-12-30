@@ -26,9 +26,25 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   contact_form: "Contact / inquiry form",
   project_form: "Project inquiry form (detailed)",
   logo_carousel: "Client logo carousel",
+  team_profiles: "Team profiles (Our Team)",
 };
 
 export const SECTION_SCHEMAS: Record<SectionType, Field[]> = {
+  team_profiles: [
+    ...heading,
+    { name: "members", label: "Team members", type: "list", itemLabel: "Member", fields: [
+      { name: "name", label: "Name", type: "text" },
+      { name: "role", label: "Designation", type: "text", placeholder: "Founder & Senior SEO Expert" },
+      { name: "photo", label: "Photo (square, e.g. the LinkedIn profile photo; initials are shown without one)", type: "image" },
+      { name: "linkedin", label: "LinkedIn profile URL", type: "url", placeholder: "https://www.linkedin.com/in/..." },
+      { name: "facebook", label: "Facebook URL (optional)", type: "url" },
+      { name: "instagram", label: "Instagram URL (optional)", type: "url" },
+      { name: "x", label: "X / Twitter URL (optional)", type: "url" },
+      { name: "bio", label: "Short bio", type: "textarea" },
+      { name: "quote", label: "Highlight quote", type: "text" },
+      { name: "tags", label: "Specialities (chips)", type: "strings" },
+    ] },
+  ],
   logo_carousel: [
     ...heading,
     { name: "hint", label: "Hint under the logos", type: "text", placeholder: "Tap a logo to see what we did for them.", help: "Type - to hide it." },

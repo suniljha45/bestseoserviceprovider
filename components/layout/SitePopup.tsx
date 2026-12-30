@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Bot, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ChevronDown, ShieldCheck, X } from "lucide-react";
 import type { SitePopupSettings } from "@/lib/content/types";
 import { Accent } from "@/components/ui/Accent";
 import { CtaButton } from "@/components/ui/CtaButton";
@@ -107,12 +107,36 @@ function PopupController({ settings: s, whatsappHref, responseTime }: { settings
     };
   }, [s, path, preview, show]);
 
-  if (openOn !== path) return null;
-  return <PopupDialog s={s} path={path} whatsappHref={whatsappHref} responseTime={responseTime} onClose={() => setOpenOn(null)} />;
+  const open = openOn === path;
+  const tabAllowed = s.enabled && s.content !== "button" && popupAllowedOn(s, path);
+  return (
+    <>
+      {open && <PopupDialog s={s} path={path} whatsappHref={whatsappHref} responseTime={responseTime} onClose={() => setOpenOn(null)} />}
+      {/* Closed: a small "FREE ⌃ AUDIT" tab at the bottom brings the form back. */}
+      {!open && tabAllowed && <PopupTab label={s.badge || "Free audit"} onOpen={() => setOpenOn(path)} />}
+    </>
+  );
 }
 
-const POINT_ICONS = [Search, Bot, Sparkles];
+/** "FREE ⌄ AUDIT": hangs just below the sticky header, under the Call / WhatsApp buttons (right edge of the page width). */
+function PopupTab({ label, onOpen }: { label: string; onOpen: () => void }) {
+  const [first, ...rest] = label.trim().split(/\s+/);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`Open: ${label}`}
+      style={{ right: "max(1.25rem, calc((100vw - 1240px) / 2 + 1.25rem))" }}
+      className="fixed top-[72px] z-30 flex items-center gap-1.5 rounded-b-xl border border-t-0 border-line bg-[linear-gradient(180deg,#e5e7eb,#f3f4f6)] px-5 pb-2 pt-1.5 text-[0.75rem] font-extrabold uppercase tracking-[0.12em] text-primary-dark shadow-[0_8px_18px_-10px_rgb(16_24_40/0.45)] transition-[padding] hover:pt-2.5"
+    >
+      {first}
+      <ChevronDown className="size-4" aria-hidden="true" />
+      {rest.join(" ")}
+    </button>
+  );
+}
 
+/** Compact booking-style dialog: badge, short title, then the form. Closing folds it into the tab. */
 function PopupDialog({ s, path, whatsappHref, responseTime, onClose }: { s: SitePopupSettings; path: string; whatsappHref: string | null; responseTime: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -121,53 +145,51 @@ function PopupDialog({ s, path, whatsappHref, responseTime, onClose }: { s: Site
     return () => d?.close();
   }, []);
   const form = s.content !== "button";
-  const points = (s.points ?? []).filter(Boolean).slice(0, 4);
   return (
     <dialog
       ref={ref}
       aria-labelledby="site-popup-title"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
-      className="site-popup m-auto max-h-[calc(100dvh-1rem)] w-[min(560px,calc(100vw-1rem))] overflow-hidden rounded-2xl bg-white p-0 text-ink shadow-[0_30px_80px_-20px_rgb(8_47_48/0.6)] backdrop:bg-[rgb(8_47_48/0.6)] backdrop:backdrop-blur-[3px]"
+      className="site-popup m-auto max-h-[calc(100dvh-1rem)] w-[min(420px,calc(100vw-1rem))] overflow-hidden rounded-xl bg-white p-0 text-ink shadow-[0_30px_80px_-20px_rgb(8_47_48/0.6)] backdrop:bg-[rgb(8_47_48/0.55)] backdrop:backdrop-blur-[2px]"
     >
-      <div className="relative max-h-[calc(100dvh-1rem)] overflow-y-auto p-4 sm:p-6">
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-primary to-accent" />
-        <button
-          type="button"
-          onClick={() => ref.current?.close()}
-          aria-label="Close popup"
-          className="absolute right-2.5 top-2.5 grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-primary-soft hover:text-primary-dark"
-        >
-          <X className="size-5" />
-        </button>
-        {s.badge && (
-          <p className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-success">
-            <ShieldCheck className="size-3.5" aria-hidden="true" /> {s.badge}
-          </p>
-        )}
-        <h2 id="site-popup-title" className="pr-8 text-[1.25rem] leading-tight sm:text-[1.6rem] [&_.accent]:text-accent [&_.accent]:not-italic">
-          <Accent text={s.title} />
-        </h2>
-        {points.length > 0 && (
-          <ul className="mt-3 grid gap-1.5">
-            {points.map((p, i) => {
-              const Icon = POINT_ICONS[i % POINT_ICONS.length];
-              const [head, ...rest] = p.split(/\s[–-]\s/);
-              return (
-                <li key={p} className="flex items-start gap-2 text-[0.88rem] text-body">
-                  <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>
-                    {rest.length ? <><strong className="text-ink">{head}</strong> – {rest.join(" – ")}</> : p}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {s.text && <p className="mt-2.5 text-[0.88rem] leading-snug text-muted">{s.text}</p>}
-        <div className="mt-4">
+      <div className="relative max-h-[calc(100dvh-1rem)] overflow-y-auto px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            {s.badge && (
+              <p className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider text-success">
+                <ShieldCheck className="size-3" aria-hidden="true" /> {s.badge}
+              </p>
+            )}
+            <h2 id="site-popup-title" className="text-[1.2rem] leading-snug [&_.accent]:text-primary-dark [&_.accent]:not-italic">
+              <Accent text={s.title} />
+            </h2>
+          </div>
+          <div className="flex shrink-0 items-center">
+            {form && (
+              <button
+                type="button"
+                onClick={() => ref.current?.close()}
+                aria-label="Minimise"
+                title="Minimise"
+                className="grid size-8 place-items-center rounded-full text-muted outline-none transition-colors hover:bg-primary-soft hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <ChevronDown className="size-5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => ref.current?.close()}
+              aria-label="Close popup"
+              className="grid size-8 place-items-center rounded-full text-ink outline-none transition-colors hover:bg-primary-soft hover:text-primary-dark focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+        </div>
+        <div className="mt-3.5">
           {form ? (
-            <QuickLeadForm sourcePage={`${path} (popup)`} whatsappHref={whatsappHref} submitLabel={s.submitLabel} responseTime={responseTime} />
+            <QuickLeadForm sourcePage={`${path} (popup)`} whatsappHref={whatsappHref} responseTime={responseTime} />
           ) : (
             s.cta && <CtaButton cta={s.cta} whatsappHref={whatsappHref} size="lg" arrow />
           )}

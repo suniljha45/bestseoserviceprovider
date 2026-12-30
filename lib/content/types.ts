@@ -395,7 +395,27 @@ export type PageSection =
   | BlogFeedSection
   | ContactFormSection
   | ProjectFormSection
-  | LogoCarouselSection;
+  | LogoCarouselSection
+  | TeamProfilesSection;
+
+export interface TeamProfile {
+  name: string;
+  /** e.g. "Founder & Senior SEO Expert" */
+  role: string;
+  photo?: MediaRef | null;
+  linkedin?: string;
+  facebook?: string;
+  instagram?: string;
+  x?: string;
+  bio?: string;
+  /** Short highlight quote (kept for admin; not shown in the card layout). */
+  quote?: string;
+  /** Specialities, shown as chips. */
+  tags?: string[];
+}
+
+/** "Meet the people behind our SEO growth" — profile cards (photo or initials, LinkedIn, bio, quote, chips). */
+export type TeamProfilesSection = SectionBase<"team_profiles", Heading & { members: TeamProfile[] }>;
 
 export type SectionType = PageSection["type"];
 
@@ -414,6 +434,8 @@ export interface Page {
     title: string;
     description?: string;
     image?: MediaRef | null;
+    /** Hide the banner (the first section must then carry the page heading). */
+    hidden?: boolean;
   };
   metaTitle?: string;
   metaDescription?: string;

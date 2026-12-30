@@ -57,9 +57,9 @@ export function CardGridBlock({ section }: { section: CardGridSection }) {
   return (
     <SectionShell style={section.style}>
       <SectionHeading heading={d} />
-      <div data-stagger className={cn("grid gap-6", cols)}>
+      <div data-stagger className={cn("grid gap-4 sm:gap-6", cols)}>
         {d.items.map((item) => (
-          <article key={item.title} className="pcard group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-white p-7 shadow-[var(--shadow-card)]">
+          <article key={item.title} className="pcard group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
             {item.icon && (
               <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary-dark ring-1 ring-primary/10 transition-all duration-300 group-hover:-rotate-6 group-hover:bg-[linear-gradient(135deg,var(--color-primary),var(--color-primary-dark))] group-hover:text-white group-hover:shadow-[0_10px_22px_-10px_var(--color-primary)]">
                 <Icon name={item.icon} className="size-6" />
@@ -94,7 +94,37 @@ export function PricingTableBlock({ section, ctx }: { section: PricingTableSecti
     <SectionShell style={section.style}>
       <SectionHeading heading={d} className="mb-6 md:mb-8" />
       <div className="mb-4 flex justify-center"><CurrencySelect /></div>
-      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line shadow-[var(--shadow-card)]">
+      {/* Phones: one card per plan with its features (the wide table needs sideways scrolling). */}
+      <ul className="grid gap-5 md:hidden">
+        {d.plans.map((p, i) => (
+          <li key={p.name} className={cn("overflow-hidden rounded-[var(--radius-card)] border bg-white shadow-[var(--shadow-card)]", p.highlighted ? "border-primary-dark" : "border-line")}>
+            <div className={cn("px-5 py-4", p.highlighted ? "bg-primary-dark text-white" : "bg-surface")}>
+              <p className={cn("text-lg font-semibold", p.highlighted ? "text-white" : "text-ink")}>{p.name}</p>
+              <p className="mt-0.5 font-mono text-2xl font-medium">
+                <LocalPrice price={p.price} />
+                {p.period && <span className="text-sm font-normal opacity-75">{p.period}</span>}
+              </p>
+            </div>
+            <ul className="divide-y divide-line px-5">
+              {d.rows.map((r) => {
+                const v = r.values[i];
+                return (
+                  <li key={r.feature} className="flex items-center justify-between gap-4 py-3 text-[0.93rem]">
+                    <span className={cn(v === false ? "text-muted line-through decoration-line" : "text-ink")}>{r.feature}</span>
+                    <span className="shrink-0 text-right font-medium text-ink">
+                      {v === true ? <Check className="size-5 text-success" aria-label="Included" /> : v === false ? <Minus className="size-5 text-line" aria-label="Not included" /> : v}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="px-5 pb-5 pt-2">
+              <CtaButton cta={p.cta} whatsappHref={ctx.whatsappHref} size="sm" className="w-full" />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-[var(--radius-card)] border border-line shadow-[var(--shadow-card)] md:block">
         <table className="w-full min-w-[640px] border-collapse bg-white text-left text-[0.93rem]">
           <caption className="sr-only">{d.title.replace(/\*/g, "")}</caption>
           <thead>
@@ -299,7 +329,16 @@ export function CtaBlock({ section, ctx }: { section: CtaSection; ctx: SectionCo
         <h2 className="text-[clamp(1.7rem,3.2vw,2.4rem)]"><Accent text={d.title} /></h2>
         {d.text && <p className="mt-4 text-[1.05rem] opacity-90"><LinkedText text={d.text} /></p>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {d.ctas.map((c) => <CtaButton key={c.label} cta={c} whatsappHref={ctx.whatsappHref} size="lg" />)}
+          {d.ctas.map((c) => (
+            <CtaButton
+              key={c.label}
+              cta={c}
+              whatsappHref={ctx.whatsappHref}
+              size="lg"
+              // Outline buttons on dark bands: white outline so they read clearly.
+              className={c.variant === "outline" && ["dark", "primary"].includes(section.style?.background ?? "") ? "!border-2 !border-white/85 !bg-transparent !text-white hover:!bg-white hover:!text-ink" : undefined}
+            />
+          ))}
         </div>
       </div>
     </SectionShell>

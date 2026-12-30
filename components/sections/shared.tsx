@@ -8,6 +8,8 @@ export interface SectionContext {
   settings: WebsiteSettings;
   whatsappHref: string | null;
   pathname: string;
+  /** The page banner (and its H1) is hidden: the first section renders the page heading as H1. */
+  bannerHidden?: boolean;
 }
 
 const BG: Record<NonNullable<SectionStyle["background"]>, string> = {

@@ -25,6 +25,7 @@ const PAGE_FIELDS: Field[] = [
     { name: "title", label: "Banner heading", type: "text", help: "Wrap words in *asterisks* to highlight them." },
     { name: "description", label: "Banner description", type: "textarea" },
     { name: "image", label: "Banner background image", type: "image" },
+    { name: "hidden", label: "Hide the banner on this page (the first section's heading becomes the page title)", type: "boolean" },
   ] },
 ];
 

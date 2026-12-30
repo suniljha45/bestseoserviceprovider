@@ -101,7 +101,8 @@ export function PricingPlans({
       <div
         ref={rowRef}
         data-stagger
-        className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-5 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 xl:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+        // Phones: every plan stacked (no sideways swiping, so nothing is hidden off-screen).
+        className="grid gap-5 pt-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {plans.map((p) => (
           <PlanCard key={p.name} plan={p} yearly={yearly && free > 0} free={free} whatsappHref={whatsappHref} />
@@ -138,21 +139,24 @@ function PlanCard({ plan: p, yearly, free, whatsappHref }: { plan: PricingPlan; 
   // Prices are typed in INR; the visitor sees their own currency (friendly-rounded).
   const cur = useCurrency();
   const parsed = parsePrice(p.price);
+  // Yearly = pay (12 − free) months. Yearly mode shows the yearly total with "/year", so the
+  // number and its period always match (₹3,999/month ↔ ₹39,990/year with 2 months free).
   const monthly = parsed ? cur.monthly(parsed.amount) : 0;
-  const perMonth = parsed ? (yearly ? Math.round((monthly * (12 - free)) / 12) : monthly) : 0;
-  const priceText = parsed ? cur.format(perMonth) : p.price;
+  const yearlyTotal = monthly * (12 - free);
+  const priceText = parsed ? cur.format(yearly ? yearlyTotal : monthly) : p.price;
+  const period = parsed ? (yearly ? "/year" : p.period || "/month") : p.period;
   const dark = Boolean(p.highlighted);
   const note = !parsed || free === 0
     ? "Billed monthly · cancel anytime"
     : yearly
-      ? `${cur.format(monthly * (12 - free))} billed yearly, you save ${cur.format(monthly * free)}`
-      : `Billed monthly · or ${cur.format(monthly * (12 - free))}/year (save ${cur.format(monthly * free)})`;
+      ? `Billed yearly · ${free} months free, you save ${cur.format(monthly * free)}`
+      : `Billed monthly · or ${cur.format(yearlyTotal)}/year (save ${cur.format(monthly * free)})`;
 
   return (
     <article
       data-highlighted={dark}
       className={cn(
-        "pcard relative flex w-[84%] max-w-[340px] shrink-0 snap-center flex-col rounded-[var(--radius-card)] border p-5 md:w-auto md:p-6 md:max-w-none",
+        "pcard relative flex w-full flex-col rounded-[var(--radius-card)] border p-5 md:p-6",
         dark
           ? "border-primary-dark bg-primary-dark bg-[radial-gradient(120%_70%_at_100%_0%,color-mix(in_srgb,var(--color-primary)_45%,transparent),transparent_60%)] text-white/85 shadow-[0_30px_60px_-25px_var(--color-primary-dark)] xl:-translate-y-1.5"
           : "border-line bg-white shadow-[var(--shadow-card)]",
@@ -167,9 +171,9 @@ function PlanCard({ plan: p, yearly, free, whatsappHref }: { plan: PricingPlan; 
       <div className="mt-3.5">
         <span className={cn("block text-xs font-medium uppercase tracking-wide", dark ? "text-white/60" : "text-muted")}>Starts at</span>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-          <span className="sr-only" aria-live="polite">{`${p.name}: ${priceText}${p.period ?? ""}`}</span>
+          <span className="sr-only" aria-live="polite">{`${p.name}: ${priceText}${period ?? ""}`}</span>
           <Odometer text={priceText} className={cn("font-serif text-[clamp(2.4rem,8vw,3rem)] leading-none tracking-tight xl:text-[2.75rem]", dark ? "text-white" : "text-ink")} />
-          {p.period && <span aria-hidden="true" className={cn("text-sm", dark ? "text-white/60" : "text-muted")}>{p.period}</span>}
+          {period && <span aria-hidden="true" className={cn("text-sm", dark ? "text-white/60" : "text-muted")}>{period}</span>}
         </p>
         <p className={cn("mt-1.5 min-h-[2.5em] text-[0.74rem] leading-snug", dark ? "text-secondary" : "text-primary-dark")}>{note}</p>
       </div>
@@ -237,8 +241,9 @@ function CompareTable({
     const parsed = parsePrice(p.price);
     if (!parsed) return p.price;
     const m = cur.monthly(parsed.amount);
-    return cur.format(yearly && free > 0 ? Math.round((m * (12 - free)) / 12) : m);
+    return cur.format(yearly && free > 0 ? m * (12 - free) : m);
   };
+  const periodOf = (p: PricingPlan) => (parsePrice(p.price) ? (yearly && free > 0 ? "/year" : p.period || "/month") : p.period ?? "");
   const hide = (i: number) => i !== mobilePlan && "max-md:hidden";
   return (
     <div className="mt-8 rounded-[28px] border border-[#d7d8d7] bg-[#fcfaf8] px-4 pb-6 pt-10 sm:px-8 md:pb-10 md:pt-14">
@@ -271,7 +276,7 @@ function CompareTable({
               <th key={p.name} scope="col" className={cn("sticky top-[72px] z-10 border-b border-[#d7d8d7] bg-[#fcfaf8] px-2 pb-5 pt-3 text-center align-bottom md:px-3", hide(i))}>
                 <span className="block font-serif text-[1.35rem] font-normal leading-tight text-ink md:text-[1.5rem]">{p.name}</span>
                 <span className="mt-1 block text-xs font-normal text-muted">
-                  <span className="font-semibold text-ink">{priceOf(p)}</span>{p.period ?? ""}
+                  <span className="font-semibold text-ink">{priceOf(p)}</span>{periodOf(p)}
                 </span>
                 <span className="mt-3 block">
                   <CtaButton

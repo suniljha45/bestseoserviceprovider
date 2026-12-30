@@ -10,7 +10,7 @@ import { TAGS } from "@/lib/content/tags";
 import type { SectionType } from "@/lib/content/types";
 
 const SLUG = /^$|^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/;
-const SECTION_TYPES = ["hero","stats","trust_strip","card_grid","pricing","pricing_table","process","testimonials","case_studies","faq","cta","rich_text","tools","offers","blog_feed","contact_form","project_form","logo_carousel"] as const;
+const SECTION_TYPES = ["hero","stats","trust_strip","card_grid","pricing","pricing_table","process","testimonials","case_studies","faq","cta","rich_text","tools","offers","blog_feed","contact_form","project_form","logo_carousel","team_profiles"] as const;
 
 const urlish = z.string().max(500).refine((v) => v === "" || v.startsWith("/") || /^https?:\/\//i.test(v), "Must be a path (/…) or http(s) URL");
 
@@ -21,7 +21,7 @@ const docSchema = z.object({
   is_enabled: z.boolean(),
   disabled_behavior: z.enum(["404", "redirect"]),
   disabled_redirect_url: urlish.optional().default(""),
-  banner: z.object({ eyebrow: z.string().max(200).optional(), title: z.string().max(300).optional(), description: z.string().max(1000).optional(), image: z.any().optional() }).nullable().optional(),
+  banner: z.object({ eyebrow: z.string().max(200).optional(), title: z.string().max(300).optional(), description: z.string().max(1000).optional(), image: z.any().optional(), hidden: z.boolean().optional() }).nullable().optional(),
   meta_title: z.string().max(200).optional().default(""),
   meta_description: z.string().max(400).optional().default(""),
   canonical_url: urlish.optional().default(""),

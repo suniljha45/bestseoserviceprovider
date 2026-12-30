@@ -1,4 +1,4 @@
-import type { CtaSection, LogoCarouselSection, Page, PageSection, PricingTableSection } from "../types";
+import type { CtaSection, LogoCarouselSection, Page, PageSection, PricingTableSection, TeamProfilesSection } from "../types";
 
 const NOW = "2026-12-10T00:00:00.000Z";
 let sid = 0;
@@ -571,6 +571,93 @@ function simplePage(slug: string, title: string, heading: string, description: s
   };
 }
 
+/** Our Team profiles (text from the client brief). Photos and LinkedIn URLs are added in the admin. */
+export const TEAM_PROFILES_DATA: TeamProfilesSection["data"] = {
+  eyebrow: "Leadership",
+  title: "Meet the people behind our *SEO growth*",
+  subtitle: "The people shaping strategy, strengthening search visibility and helping businesses grow online.",
+  members: [
+    {
+      name: "Sunil Kumar Jha",
+      role: "Founder & Senior SEO Expert",
+      photo: null,
+      linkedin: "",
+      bio: "Sunil Kumar Jha leads the team's SEO direction, bringing a focus on search visibility, technical foundations and sustainable organic growth.",
+      quote: "Building stronger search foundations for sustainable growth.",
+      tags: ["SEO strategy", "Technical SEO", "Organic growth"],
+    },
+    {
+      name: "Charles Philip",
+      role: "Co-Founder & SEO Expert",
+      photo: null,
+      linkedin: "",
+      bio: "Charles Philip supports the team's SEO work, with a focus on practical optimization, content performance and helping businesses improve their presence in search.",
+      quote: "Turning search opportunities into measurable progress.",
+      tags: ["SEO optimization", "Content performance", "Search visibility"],
+    },
+  ],
+};
+
+/** /our-team page: hero → leadership → how we work → by the numbers → CTA. Only real information. */
+export const OUR_TEAM_BANNER = {
+  eyebrow: "Our team",
+  hidden: true,
+  title: "The people behind your *search growth*",
+  description: "SEO specialists who plan, build and report on every campaign — and stay reachable on WhatsApp and phone.",
+};
+
+export const OUR_TEAM_SECTIONS = [
+  { type: "team_profiles", style: { background: "white" }, data: TEAM_PROFILES_DATA },
+  {
+    type: "card_grid",
+    style: { background: "surface" },
+    data: {
+      eyebrow: "How we work",
+      title: "What you can *expect from us*",
+      columns: 3,
+      items: [
+        { icon: "bar-chart-3", title: "Transparent reporting", text: "Clear monthly reports on rankings, traffic and leads, so you always know what your investment is doing." },
+        { icon: "shield-check", title: "Safe, Google-friendly methods", text: "White-hat SEO that follows Google's guidelines and is built for long-term growth, not short-lived spikes." },
+        { icon: "badge-check", title: "No long-term lock-in", text: "Month-to-month plans. We earn your business every month through results, not contracts." },
+      ],
+    },
+  },
+  {
+    type: "stats",
+    style: { background: "primary-soft", paddingY: "md" },
+    data: {
+      eyebrow: "By the numbers",
+      title: "Experience you can *count on*",
+      items: [
+        { value: "10+", label: "Years of experience" },
+        { value: "500+", label: "Projects delivered" },
+        { value: "1M+", label: "Keywords ranked" },
+        { value: "95%", label: "Client retention" },
+      ],
+    },
+  },
+  {
+    type: "cta",
+    style: { background: "dark" },
+    data: {
+      title: "Let's grow your business *together*",
+      text: "Tell us about your business on WhatsApp or call us, and we'll share a clear, free plan.",
+      ctas: [
+        { label: "Chat on WhatsApp", url: "whatsapp:", variant: "whatsapp" },
+        { label: "View our services", url: "/services/seo", variant: "outline" },
+      ],
+    },
+  },
+] as const satisfies { type: PageSection["type"]; style: object; data: object }[];
+
+const ourTeam: Page = {
+  ...simplePage("our-team", "Our Team", OUR_TEAM_BANNER.title, OUR_TEAM_BANNER.description, ""),
+  banner: OUR_TEAM_BANNER,
+  metaTitle: "Our Team — SEO Experts",
+  metaDescription: "Meet Sunil Kumar Jha and Charles Philip, the SEO experts leading strategy, technical SEO and organic growth for our clients.",
+  sections: order(OUR_TEAM_SECTIONS.map((s) => ({ id: id(), isEnabled: true, sortOrder: 0, ...s }) as unknown as PageSection)),
+};
+
 const contactForm = (title: string): PageSection => ({
   id: id(),
   type: "contact_form",
@@ -629,6 +716,7 @@ export const seedPages: Page[] = [
   contact,
   freeConsultation,
   getStarted,
+  ourTeam,
   simplePage("about", "About Us", "About *bestseoserviceprovider*", "A team of search specialists helping businesses grow online.", "<p>We're a team of SEO strategists, content writers, developers and paid-media specialists. Our mission is simple: make search the most reliable growth channel for every client we work with.</p><p><em>Placeholder content — edit this page from Admin → Pages.</em></p>"),
   simplePage("why-choose-us", "Why Choose Us", "Why Businesses *Choose Us*", "Transparent, white-hat and focused on revenue — not vanity metrics.", "<ul><li>Month-to-month plans with no lock-in</li><li>You own every account, asset and report</li><li>Specialists in SEO, AI search and paid media under one roof</li><li>Clear monthly reporting tied to business outcomes</li></ul>"),
   simplePage("our-process", "Our Process", "Our *Proven Process*", "From audit to growth in four clear stages.", "<ol><li><strong>Audit & discovery</strong> — technical, content and competitor analysis.</li><li><strong>Strategy</strong> — a prioritised 90-day roadmap.</li><li><strong>Execution</strong> — monthly implementation by specialists.</li><li><strong>Reporting</strong> — measure, learn and scale.</li></ol>"),

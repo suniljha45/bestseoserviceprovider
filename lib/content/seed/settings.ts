@@ -97,6 +97,7 @@ export const seedMenus: NavigationMenu[] = [
             url: "/about",
             children: [
               { label: "About Us", url: "/about", description: "Our story, team and values" },
+              { label: "Our Team", url: "/our-team", description: "The people behind your growth" },
               { label: "Why Choose Us", url: "/why-choose-us", description: "What makes us different" },
               { label: "Our Process", url: "/our-process", description: "How we deliver results" },
             ],

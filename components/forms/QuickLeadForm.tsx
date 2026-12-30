@@ -1,48 +1,83 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
-import { CheckCircle2, Globe, Loader2, Mail, MessageSquareText, Phone, Send, ShieldCheck, User, Zap } from "lucide-react";
+import { Building2, CheckCircle2, ChevronDown, Loader2, Mail, RefreshCw, Send, ShieldCheck, User } from "lucide-react";
 import { submitInquiry, type InquiryState } from "@/app/actions/inquiry";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { cn } from "@/lib/utils";
 
 const initial: InquiryState = { status: "idle" };
-const PHONE_RE = /^[+\d][\d\s()-]{6,24}$/;
+const DIGITS_RE = /^[\d\s()-]{6,20}$/;
+const DOMAIN_RE = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/.*)?$/i;
+
+const CODES = [
+  { iso: "IN", code: "+91", name: "India" },
+  { iso: "US", code: "+1", name: "United States / Canada" },
+  { iso: "GB", code: "+44", name: "United Kingdom" },
+  { iso: "AU", code: "+61", name: "Australia" },
+  { iso: "AE", code: "+971", name: "United Arab Emirates" },
+  { iso: "SG", code: "+65", name: "Singapore" },
+  { iso: "DE", code: "+49", name: "Germany" },
+  { iso: "NP", code: "+977", name: "Nepal" },
+] as const;
+
+/** Small Indian flag (flag emoji don't render on Windows). Other countries show their code. */
+function Flag({ iso }: { iso: string }) {
+  if (iso !== "IN") return <span className="rounded bg-surface px-1 text-[0.65rem] font-bold text-muted">{iso}</span>;
+  return (
+    <svg viewBox="0 0 30 20" className="h-3.5 w-5 rounded-[2px] shadow-[0_0_0_1px_rgb(0_0_0/0.08)]" aria-hidden="true">
+      <rect width="30" height="20" fill="#fff" />
+      <rect width="30" height="6.67" fill="#ff9933" />
+      <rect y="13.33" width="30" height="6.67" fill="#138808" />
+      <circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" strokeWidth="0.7" />
+    </svg>
+  );
+}
+
+const rand = () => 1 + Math.floor(Math.random() * 9);
 
 /**
- * Short lead form for the popup: first name + phone required, the rest optional.
- * Submitting saves the lead (Admin → Inquiries) and opens WhatsApp with the details filled in,
- * so the visitor lands in a chat with us straight away.
+ * Compact lead form (popup and blog sidebar): company/website, full name*, phone* with country code,
+ * email, and a small sum to keep bots out. Submitting saves the lead (Admin → Inquiries) and opens
+ * WhatsApp with the details filled in.
  */
 export function QuickLeadForm({
   sourcePage,
   whatsappHref,
-  submitLabel,
   responseTime,
   idPrefix = "q",
 }: {
   sourcePage: string;
   whatsappHref: string | null;
-  submitLabel?: string;
   responseTime: string;
   /** Prefix for element ids, so two forms can share a page (e.g. the popup and a sidebar). */
   idPrefix?: string;
 }) {
   const [state, action, pending] = useActionState(submitInquiry, initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [iso, setIso] = useState<string>("IN");
+  const [sum, setSum] = useState<[number, number] | null>(null);
   const startedRef = useRef<HTMLInputElement>(null);
+  const answerRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (startedRef.current) startedRef.current.value = String(Date.now());
+    // Numbers are picked in the browser so the server render and the first paint always match.
+    const t = setTimeout(() => setSum([rand(), rand()]), 0);
+    return () => clearTimeout(t);
   }, []);
+  const newSum = () => {
+    setSum([rand(), rand()]);
+    if (answerRef.current) answerRef.current.value = "";
+  };
 
   if (state.status === "success") {
     return (
-      <div className="flex flex-col items-center py-6 text-center" role="status">
+      <div className="flex flex-col items-center py-5 text-center" role="status">
         <CheckCircle2 className="size-12 text-success" aria-hidden="true" />
         <p className="mt-3 text-lg font-semibold text-ink">Thank you — we&apos;ve got your details.</p>
         <p className="mt-1 text-sm text-muted">{responseTime}. Reference: {state.id}</p>
         {whatsappHref && (
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-whatsapp px-5 py-3 font-semibold text-white">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-whatsapp px-5 py-3 font-semibold text-white">
             <BrandIcon platform="whatsapp" className="size-5" /> Open WhatsApp
           </a>
         )}
@@ -52,51 +87,57 @@ export function QuickLeadForm({
 
   const serverErr = (f: string) => (state.status === "error" ? state.fieldErrors?.[f]?.[0] : undefined);
   const err = (f: string) => errors[f] ?? serverErr(f);
+  const code = CODES.find((c) => c.iso === iso)?.code ?? "+91";
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const name = String(fd.get("name") ?? "").trim();
-    const phone = String(fd.get("phone") ?? "").trim();
+    const local = String(fd.get("phone_local") ?? "").trim();
     const email = String(fd.get("email") ?? "").trim();
+    const company = String(fd.get("company") ?? "").trim();
+    const answer = String(fd.get("cap_ans") ?? "").trim();
     const next: Record<string, string> = {};
     if (name.length < 2) next.name = "Please enter your name";
-    if (!PHONE_RE.test(phone)) next.phone = "Please enter a valid phone number";
+    if (!DIGITS_RE.test(local)) next.phone = "Please enter a valid phone number";
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) next.email = "Please check your email";
+    if (!sum || Number(answer) !== sum[0] + sum[1]) next.cap = "Please solve the sum";
     setErrors(next);
-    if (Object.keys(next).length) return;
+    if (Object.keys(next).length) {
+      if (next.cap) newSum();
+      return;
+    }
+
+    // What the server stores: full phone with country code; a domain goes to "website", a company name to the message.
+    const phone = `${code} ${local}`;
+    fd.set("phone", phone);
+    if (company && DOMAIN_RE.test(company)) fd.set("website", company);
+    else if (company) fd.set("message", `Company: ${company}`);
+    fd.set("cap_a", String(sum![0]));
+    fd.set("cap_b", String(sum![1]));
 
     // Open WhatsApp in the same click (popup blockers allow it), with the details pre-filled.
-    if (whatsappHref) {
-      const website = String(fd.get("website") ?? "").trim();
-      const message = String(fd.get("message") ?? "").trim();
-      const text = [
-        `Hi, I'd like a free SEO audit.`,
-        `Name: ${name}`,
-        `Phone: ${phone}`,
-        email && `Email: ${email}`,
-        website && `Website: ${website}`,
-        message && `Challenges: ${message}`,
-      ]
-        .filter(Boolean)
-        .join("\n");
-      const url = new URL(whatsappHref);
-      url.searchParams.set("text", text);
-      window.open(url.toString(), "_blank", "noopener");
-    }
+    // Submit saves the inquiry (Admin → Inquiries); no chat window is opened.
     startTransition(() => action(fd));
   };
 
-  const input = "w-full min-w-0 rounded-lg border border-line bg-white py-2 pl-8 pr-2.5 text-base sm:text-[0.95rem] text-ink outline-none transition-shadow placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/20";
+  // Inputs: icon + bold label-style placeholder inside, like a compact booking form.
+  const box = (bad?: boolean) =>
+    cn(
+      "flex h-11 items-center gap-2.5 rounded-lg border bg-white px-3 transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20",
+      bad ? "border-red-400" : "border-line",
+    );
+  const inputCls = "h-full min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:font-semibold placeholder:text-ink/80 sm:text-[0.95rem]";
   const field = (name: string, label: string, Icon: typeof User, props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <div>
-      <label htmlFor={`${idPrefix}-${name}`} className="mb-1 block text-[0.8rem] font-semibold text-ink">{label}</label>
-      <div className="relative">
-        <Icon className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+      <label htmlFor={`${idPrefix}-${name}`} className="sr-only">{label}</label>
+      <div className={box(!!err(name))}>
+        <Icon className="size-[1.1rem] shrink-0 text-ink/70" aria-hidden="true" />
         <input
           id={`${idPrefix}-${name}`}
           name={name}
-          className={cn(input, err(name) && "border-red-400")}
+          placeholder={label}
+          className={inputCls}
           aria-invalid={!!err(name)}
           aria-describedby={err(name) ? `${idPrefix}-e-${name}` : undefined}
           defaultValue={state.status === "error" ? state.values?.[name] : undefined}
@@ -108,41 +149,89 @@ export function QuickLeadForm({
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-3">
+    <form onSubmit={onSubmit} noValidate className="grid gap-2.5">
       <input type="hidden" name="sourcePage" value={sourcePage} />
       <input type="hidden" name="variant" value="quick" />
       <input ref={startedRef} type="hidden" name="form_started_at" defaultValue="" />
       <div style={{ display: "none" }} aria-hidden="true">
         <input name="hp_extra_info" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
-      <div className="grid grid-cols-2 gap-x-2.5 gap-y-2.5 sm:gap-x-3">
-        {field("name", "First name *", User, { autoComplete: "given-name", placeholder: "Your first name", required: true })}
-        {field("phone", "Phone *", Phone, { type: "tel", autoComplete: "tel", placeholder: "98765 43210", required: true })}
-        {field("email", "Email", Mail, { type: "email", autoComplete: "email", placeholder: "Optional" })}
-        {field("website", "Website", Globe, { inputMode: "url", placeholder: "Optional" })}
-      </div>
+
+      {field("company", "Company / website", Building2, { autoComplete: "organization" })}
+      {field("name", "Full name *", User, { autoComplete: "name", required: true })}
+
+      {/* Phone with country code */}
       <div>
-        <label htmlFor={`${idPrefix}-message`} className="mb-1 block text-[0.8rem] font-semibold text-ink">
-          Business challenges <span className="font-normal text-muted">(optional)</span>
-        </label>
-        <div className="relative">
-          <MessageSquareText className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted" aria-hidden="true" />
-          <textarea id={`${idPrefix}-message`} name="message" rows={2} className={cn(input, "resize-y")} placeholder="e.g. low traffic, few leads, not showing on Google Maps…" />
+        <label htmlFor={`${idPrefix}-phone`} className="sr-only">Phone number *</label>
+        <div className={box(!!err("phone"))}>
+          <span className="relative flex shrink-0 items-center gap-1.5 border-r border-line pr-2.5">
+            <Flag iso={iso} />
+            <ChevronDown className="size-3.5 text-muted" aria-hidden="true" />
+            <span className="text-[0.95rem] font-medium text-ink">{code}</span>
+            <select
+              value={iso}
+              onChange={(e) => setIso(e.target.value)}
+              aria-label="Country code"
+              className="absolute inset-0 cursor-pointer opacity-0"
+            >
+              {CODES.map((c) => <option key={c.iso} value={c.iso}>{c.name} ({c.code})</option>)}
+            </select>
+          </span>
+          <input
+            id={`${idPrefix}-phone`}
+            name="phone_local"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            placeholder="Phone number *"
+            className={inputCls}
+            aria-invalid={!!err("phone")}
+            aria-describedby={err("phone") ? `${idPrefix}-e-phone` : undefined}
+          />
         </div>
+        {err("phone") && <p id={`${idPrefix}-e-phone`} className="mt-1 text-xs text-red-600">{err("phone")}</p>}
       </div>
+
+      {field("email", "Email ID", Mail, { type: "email", autoComplete: "email" })}
+
+      {/* Small sum against bots */}
+      <div>
+        <div className={cn("flex items-center gap-3 rounded-lg border bg-primary-soft/40 px-3 py-2", err("cap") ? "border-red-400" : "border-line")}>
+          <ShieldCheck className="size-5 shrink-0 text-primary-dark" aria-hidden="true" />
+          <span className="rounded-md bg-primary-dark px-3 py-1.5 text-sm font-bold tabular-nums text-white" aria-hidden="true">
+            {sum ? `${sum[0]} + ${sum[1]}` : "…"}
+          </span>
+          <span className="text-muted" aria-hidden="true">=</span>
+          <label htmlFor={`${idPrefix}-cap`} className="sr-only">{sum ? `What is ${sum[0]} plus ${sum[1]}?` : "Answer"}</label>
+          <input
+            ref={answerRef}
+            id={`${idPrefix}-cap`}
+            name="cap_ans"
+            inputMode="numeric"
+            maxLength={2}
+            placeholder="?"
+            autoComplete="off"
+            className="h-9 w-16 rounded-md border border-line bg-white text-center text-base font-semibold text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            aria-invalid={!!err("cap")}
+          />
+          <button type="button" onClick={newSum} aria-label="New sum" className="ml-auto grid size-8 place-items-center rounded-full text-primary-dark transition-colors hover:bg-white">
+            <RefreshCw className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+        {err("cap") && <p className="mt-1 text-xs text-red-600">{err("cap")}</p>}
+      </div>
+
       {state.status === "error" && !state.fieldErrors && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{state.message}</p>}
+      {/* One button: saves the details in Admin → Inquiries. */}
       <button
         type="submit"
         disabled={pending}
-        className="btn-fx mt-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-whatsapp px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgb(37_211_102)] hover:brightness-95 disabled:opacity-70"
-      >
-        {pending ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : whatsappHref ? <BrandIcon platform="whatsapp" className="size-5" /> : <Send className="size-5" aria-hidden="true" />}
-        {pending ? "Sending…" : submitLabel || (whatsappHref ? "Chat on WhatsApp" : "Get my free audit")}
+        className="btn-fx inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary-dark px-4 text-base font-semibold text-white shadow-[0_10px_24px_-12px_var(--color-primary-dark)] hover:brightness-110 disabled:opacity-70"
+        >
+        {pending ? <Loader2 className="size-5 animate-spin" aria-hidden="true" /> : <Send className="size-[1.1rem]" aria-hidden="true" />}
+        {pending ? "Sending…" : "Submit"}
       </button>
-      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted">
-        <li className="flex items-center gap-1"><Zap className="size-3.5 text-primary" aria-hidden="true" /> {responseTime}</li>
-        <li className="flex items-center gap-1"><ShieldCheck className="size-3.5 text-primary" aria-hidden="true" /> Your information is safe</li>
-      </ul>
+      <p className="text-center text-xs text-muted">{responseTime} · Your information is safe</p>
     </form>
   );
 }
